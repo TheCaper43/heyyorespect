@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>hey yo respect!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Times New Roman", Times, Georgia, serif;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: #000000;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #texte {
+      font-size: 1.45rem;
+      font-weight: normal;
+      margin-bottom: 1.4rem;
+      max-width: 600px;
+      line-height: 1.4;
+    }
+
+    button {
+      background-color: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      padding: 5px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #f4f4f4;
+    }
+
+    button:active {
+      background-color: #e6e6e6;
+    }
+  </style>
+</head>
+<body>
+
+  <p id="texte">hey yo respect!</p>
+  <button id="btn-generer" type="button">Générer</button>
+
+  <script>
+    // =========================================================
+    // TA BANQUE DE PHRASES
+    // Ajoute tes phrases ou mots entre guillemets, suivis d'une virgule.
+    // =========================================================
+    const banque = [
+      "hey yo respect!",
+      "allride!",
+      "un classique",
+      "rien à signaler",
+      "respect total"
+    ];
+
+    const texteEl = document.getElementById("texte");
+    const btnEl = document.getElementById("btn-generer");
+
+    btnEl.addEventListener("click", () => {
+      if (banque.length <= 1) return;
+
+      const courant = texteEl.textContent;
+      let choisi;
+
+      do {
+        choisi = banque[Math.floor(Math.random() * banque.length)];
+      } while (choisi === courant);
+
+      texteEl.textContent = choisi;
+    });
+  </script>
+
+</body>
+</html>
