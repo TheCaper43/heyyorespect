@@ -32,6 +32,13 @@
       line-height: 1.4;
     }
 
+    #actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+
     button {
       background-color: #ffffff;
       color: #000000;
@@ -41,12 +48,18 @@
       cursor: pointer;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background-color: #f4f4f4;
     }
 
-    button:active {
+    button:active:not(:disabled) {
       background-color: #e6e6e6;
+    }
+
+    button:disabled {
+      cursor: default;
+      color: #555555;
+      border-color: #888888;
     }
 
     /* Boîte d'ajout en bas à droite */
@@ -97,7 +110,10 @@
 <body>
 
   <p id="texte">hey yo respect!</p>
-  <button id="btn-generer" type="button">Générer</button>
+  <div id="actions">
+    <button id="btn-generer" type="button">Générer</button>
+    <button id="btn-like" type="button">Like (0)</button>
+  </div>
 
   <p id="statut-ajout"></p>
   <form id="ajout-container">
@@ -116,8 +132,11 @@
     import {
       getFirestore,
       collection,
+      doc,
       addDoc,
-      onSnapshot,
+      setDoc,
+      getDocs,
+      increment,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -134,8 +153,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const phrasesRef = collection(db, "phrases");
+    const likesColRef = collection(db, "likes");
 
-    // Tes phrases de base
     const banqueDeBase = [
       "hey yo respect!",
       "Courir sous les palmiers",
@@ -205,25 +224,69 @@
     ];
 
     let banque = [...banqueDeBase];
-
-    // Écoute les phrases ajoutées par les visiteurs en temps réel
-    onSnapshot(phrasesRef, (snapshot) => {
-      const phrasesVisiteurs = [];
-      snapshot.forEach((doc) => {
-        const data = doc.data();
-        if (data && typeof data.texte === "string" && data.texte.trim().length > 0) {
-          phrasesVisiteurs.push(data.texte.trim());
-        }
-      });
-      banque = [...new Set([...banqueDeBase, ...phrasesVisiteurs])];
-    });
+    const likesMap = new Map();
+    const mesLikes = new Set(JSON.parse(localStorage.getItem("heyyorespect_likes") || "[]"));
 
     const texteEl = document.getElementById("texte");
     const btnEl = document.getElementById("btn-generer");
+    const btnLike = document.getElementById("btn-like");
     const formAjout = document.getElementById("ajout-container");
     const inputPhrase = document.getElementById("nouvelle-phrase");
     const btnAjouter = document.getElementById("btn-ajouter");
     const statutEl = document.getElementById("statut-ajout");
+
+    // Génère un identifiant propre et unique pour chaque phrase
+    function getPhraseId(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return "p_" + Math.abs(hash).toString(36) + "_" + str.length;
+    }
+
+    function majBoutonLike() {
+      const phrase = texteEl.textContent;
+      const id = getPhraseId(phrase);
+      const count = likesMap.get(id) || 0;
+      const dejaLike = mesLikes.has(id);
+
+      btnLike.textContent = dejaLike ? `Liké (${count})` : `Like (${count})`;
+      btnLike.disabled = dejaLike;
+    }
+
+    // Charge les phrases et les likes une fois à l'ouverture (économise tes lectures Firebase)
+    async function chargerDonnees() {
+      try {
+        const [snapPhrases, snapLikes] = await Promise.all([
+          getDocs(phrasesRef),
+          getDocs(likesColRef)
+        ]);
+
+        const phrasesVisiteurs = [];
+        snapPhrases.forEach((d) => {
+          const data = d.data();
+          if (data && typeof data.texte === "string" && data.texte.trim().length > 0) {
+            phrasesVisiteurs.push(data.texte.trim());
+          }
+        });
+        banque = [...new Set([...banqueDeBase, ...phrasesVisiteurs])];
+
+        snapLikes.forEach((d) => {
+          const data = d.data();
+          if (data && typeof data.count === "number") {
+            likesMap.set(d.id, data.count);
+          }
+        });
+
+        majBoutonLike();
+      } catch (err) {
+        // Garde la banque de base si hors-ligne
+      }
+    }
+
+    chargerDonnees();
+    majBoutonLike();
 
     btnEl.addEventListener("click", () => {
       if (banque.length <= 1) return;
@@ -236,6 +299,32 @@
       } while (choisi === courant);
 
       texteEl.textContent = choisi;
+      majBoutonLike();
+    });
+
+    btnLike.addEventListener("click", async () => {
+      const phrase = texteEl.textContent;
+      const id = getPhraseId(phrase);
+      if (mesLikes.has(id)) return;
+
+      // Mise à jour immédiate à l'écran
+      mesLikes.add(id);
+      localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));
+      const nouveauTotal = (likesMap.get(id) || 0) + 1;
+      likesMap.set(id, nouveauTotal);
+      majBoutonLike();
+
+      try {
+        await setDoc(doc(db, "likes", id), {
+          count: increment(1)
+        }, { merge: true });
+      } catch (err) {
+        // Annule localement si l'envoi échoue
+        mesLikes.delete(id);
+        localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));
+        likesMap.set(id, nouveauTotal - 1);
+        majBoutonLike();
+      }
     });
 
     let timerStatut;
@@ -264,6 +353,7 @@
           texte: propre,
           creeLe: serverTimestamp()
         });
+        banque.push(propre);
         inputPhrase.value = "";
         afficherStatut("Ajouté !");
       } catch (err) {
