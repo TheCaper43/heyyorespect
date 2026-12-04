@@ -48,6 +48,50 @@
     button:active {
       background-color: #e6e6e6;
     }
+
+    /* Boîte d'ajout en bas à droite */
+    #ajout-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #ffffff;
+    }
+
+    #nouvelle-phrase {
+      background-color: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      padding: 5px 8px;
+      font-size: 0.9rem;
+      width: 200px;
+      outline: none;
+    }
+
+    #nouvelle-phrase::placeholder {
+      color: #666666;
+    }
+
+    #btn-ajouter {
+      padding: 5px 10px;
+      font-size: 0.9rem;
+    }
+
+    #statut-ajout {
+      position: fixed;
+      bottom: 48px;
+      right: 16px;
+      font-size: 0.85rem;
+      color: #000000;
+    }
+
+    @media (max-width: 480px) {
+      #nouvelle-phrase {
+        width: 165px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -55,12 +99,44 @@
   <p id="texte">hey yo respect!</p>
   <button id="btn-generer" type="button">Générer</button>
 
-  <script>
-    // =========================================================
-    // TA BANQUE DE PHRASES
-    // Ajoute tes phrases ou mots entre guillemets, suivis d'une virgule.
-    // =========================================================
-    const banque = [
+  <p id="statut-ajout"></p>
+  <form id="ajout-container">
+    <input
+      type="text"
+      id="nouvelle-phrase"
+      placeholder="Ajouter une phrase..."
+      maxlength="150"
+      autocomplete="off"
+    >
+    <button id="btn-ajouter" type="submit">Ajouter</button>
+  </form>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCaEt0jXqxHYDntRM5wELKi3JBWOGW_hSw",
+      authDomain: "heyyorespect-7c129.firebaseapp.com",
+      projectId: "heyyorespect-7c129",
+      storageBucket: "heyyorespect-7c129.firebasestorage.app",
+      messagingSenderId: "588742730120",
+      appId: "1:588742730120:web:7c06b4af73573e89859a3d",
+      measurementId: "G-K7ZNGR0PZP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const phrasesRef = collection(db, "phrases");
+
+    // Tes phrases de base
+    const banqueDeBase = [
       "hey yo respect!",
       "Courir sous les palmiers",
       "Un barbier",
@@ -87,7 +163,7 @@
       "Harold et Maude",
       "L'émoticone du vieux en genre de suit floride qui aplaudit.",
       "On se rappel du nombre 14.",
-      "As tu vu ca un skateboard?",
+      "Serieux, l'agence du revenue du Canada .... ARC!!!!",
       "19 Janvier 2003",
       "De la violence boursière",
       "J'en ai marre de vos conneries les mecs! C'est le balais haut ou le balais bas ?!",
@@ -106,7 +182,7 @@
       "Oui",
       "Non",
       "Peut-être.",
-      "Peut-être",
+      "Peur-être",
       "Un bandeau noir",
       "Burden The Bordock",
       "Forester Mainstream Deck (V1.02)",
@@ -128,8 +204,26 @@
       "45"
     ];
 
+    let banque = [...banqueDeBase];
+
+    // Écoute les phrases ajoutées par les visiteurs en temps réel
+    onSnapshot(phrasesRef, (snapshot) => {
+      const phrasesVisiteurs = [];
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        if (data && typeof data.texte === "string" && data.texte.trim().length > 0) {
+          phrasesVisiteurs.push(data.texte.trim());
+        }
+      });
+      banque = [...new Set([...banqueDeBase, ...phrasesVisiteurs])];
+    });
+
     const texteEl = document.getElementById("texte");
     const btnEl = document.getElementById("btn-generer");
+    const formAjout = document.getElementById("ajout-container");
+    const inputPhrase = document.getElementById("nouvelle-phrase");
+    const btnAjouter = document.getElementById("btn-ajouter");
+    const statutEl = document.getElementById("statut-ajout");
 
     btnEl.addEventListener("click", () => {
       if (banque.length <= 1) return;
@@ -142,6 +236,41 @@
       } while (choisi === courant);
 
       texteEl.textContent = choisi;
+    });
+
+    let timerStatut;
+    function afficherStatut(msg) {
+      statutEl.textContent = msg;
+      clearTimeout(timerStatut);
+      timerStatut = setTimeout(() => {
+        statutEl.textContent = "";
+      }, 2500);
+    }
+
+    formAjout.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const propre = inputPhrase.value.trim();
+      if (!propre) return;
+
+      if (banque.some((p) => p.toLowerCase() === propre.toLowerCase())) {
+        afficherStatut("Déjà dans la liste.");
+        inputPhrase.value = "";
+        return;
+      }
+
+      btnAjouter.disabled = true;
+      try {
+        await addDoc(phrasesRef, {
+          texte: propre,
+          creeLe: serverTimestamp()
+        });
+        inputPhrase.value = "";
+        afficherStatut("Ajouté !");
+      } catch (err) {
+        afficherStatut("Erreur d'envoi.");
+      } finally {
+        btnAjouter.disabled = false;
+      }
     });
   </script>
 
