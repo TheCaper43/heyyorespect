@@ -165,6 +165,7 @@
       placeholder="Ajouter une phrase..."
       maxlength="150"
       autocomplete="off"
+      enterkeyhint="enter"
     ></textarea>
     <button id="btn-ajouter" type="submit">Ajouter</button>
   </form>
@@ -315,13 +316,6 @@
 
     inputPhrase.addEventListener("input", ajusterTailleChamp);
     window.addEventListener("resize", ajusterTailleChamp);
-
-    inputPhrase.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        formAjout.requestSubmit();
-      }
-    });
 
     function getPhraseId(str) {
       let hash = 0;
