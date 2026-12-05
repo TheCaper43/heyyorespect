@@ -61,6 +61,7 @@
       margin-bottom: 1.4rem;
       max-width: 600px;
       line-height: 1.4;
+      white-space: pre-line;
     }
 
     #actions {
@@ -99,9 +100,10 @@
       bottom: 16px;
       right: 16px;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       gap: 6px;
       background-color: var(--bg);
+      max-width: calc(100vw - 32px);
     }
 
     #nouvelle-phrase {
@@ -110,8 +112,14 @@
       border: 1px solid var(--border);
       padding: 5px 8px;
       font-size: 0.9rem;
+      line-height: 1.25;
       width: 200px;
+      min-height: 29px;
+      max-height: 160px;
+      resize: none;
+      overflow-y: auto;
       outline: none;
+      display: block;
     }
 
     #nouvelle-phrase::placeholder {
@@ -121,11 +129,12 @@
     #btn-ajouter {
       padding: 5px 10px;
       font-size: 0.9rem;
+      flex-shrink: 0;
     }
 
     #statut-ajout {
       position: fixed;
-      bottom: 48px;
+      bottom: 52px;
       right: 16px;
       font-size: 0.85rem;
       color: var(--fg);
@@ -150,13 +159,13 @@
 
   <p id="statut-ajout"></p>
   <form id="ajout-container">
-    <input
-      type="text"
+    <textarea
       id="nouvelle-phrase"
+      rows="1"
       placeholder="Ajouter une phrase..."
       maxlength="150"
       autocomplete="off"
-    >
+    ></textarea>
     <button id="btn-ajouter" type="submit">Ajouter</button>
   </form>
 
@@ -286,6 +295,34 @@
     const btnAjouter = document.getElementById("btn-ajouter");
     const statutEl = document.getElementById("statut-ajout");
 
+    function ajusterTailleChamp() {
+      const estMobile = window.innerWidth <= 480;
+      const largeurBase = estMobile ? 165 : 200;
+      const largeurMax = Math.min(420, window.innerWidth - 110);
+
+      inputPhrase.style.width = largeurBase + "px";
+      inputPhrase.style.height = "auto";
+
+      const longueur = inputPhrase.value.length;
+      if (longueur > 22) {
+        const extra = Math.min(largeurMax - largeurBase, (longueur - 22) * 5);
+        inputPhrase.style.width = (largeurBase + extra) + "px";
+      }
+
+      const nouvelleHauteur = Math.min(160, Math.max(29, inputPhrase.scrollHeight));
+      inputPhrase.style.height = nouvelleHauteur + "px";
+    }
+
+    inputPhrase.addEventListener("input", ajusterTailleChamp);
+    window.addEventListener("resize", ajusterTailleChamp);
+
+    inputPhrase.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        formAjout.requestSubmit();
+      }
+    });
+
     function getPhraseId(str) {
       let hash = 0;
       for (let i = 0; i < str.length; i++) {
@@ -391,6 +428,7 @@
       if (banque.some((p) => p.toLowerCase() === propre.toLowerCase())) {
         afficherStatut("Déjà dans la liste.");
         inputPhrase.value = "";
+        ajusterTailleChamp();
         return;
       }
 
@@ -398,4 +436,19 @@
       try {
         await addDoc(phrasesRef, {
           texte: propre,
-          
+          creeLe: serverTimestamp()
+        });
+        banque.push(propre);
+        inputPhrase.value = "";
+        ajusterTailleChamp();
+        afficherStatut("Ajouté !");
+      } catch (err) {
+        afficherStatut("Erreur d'envoi.");
+      } finally {
+        btnAjouter.disabled = false;
+      }
+    });
+  </script>
+
+</body>
+</html>
