@@ -5,6 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>hey yo respect!</title>
   <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #000000;
+      --muted: #555555;
+      --placeholder: #666666;
+      --border: #000000;
+      --border-disabled: #888888;
+      --hover: #f4f4f4;
+      --active: #e6e6e6;
+    }
+
+    body.dark {
+      --bg: #0e0e0e;
+      --fg: #f2f2f2;
+      --muted: #aaaaaa;
+      --placeholder: #888888;
+      --border: #f2f2f2;
+      --border-disabled: #555555;
+      --hover: #1c1c1c;
+      --active: #2a2a2a;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -13,8 +35,8 @@
     }
 
     body {
-      background-color: #ffffff;
-      color: #000000;
+      background-color: var(--bg);
+      color: var(--fg);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -22,6 +44,15 @@
       align-items: center;
       text-align: center;
       padding: 20px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    #btn-theme {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
     }
 
     #texte {
@@ -40,26 +71,26 @@
     }
 
     button {
-      background-color: #ffffff;
-      color: #000000;
-      border: 1px solid #000000;
+      background-color: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
       padding: 5px 14px;
       font-size: 0.95rem;
       cursor: pointer;
     }
 
     button:hover:not(:disabled) {
-      background-color: #f4f4f4;
+      background-color: var(--hover);
     }
 
     button:active:not(:disabled) {
-      background-color: #e6e6e6;
+      background-color: var(--active);
     }
 
     button:disabled {
       cursor: default;
-      color: #555555;
-      border-color: #888888;
+      color: var(--muted);
+      border-color: var(--border-disabled);
     }
 
     /* Boîte d'ajout en bas à droite */
@@ -70,13 +101,13 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background-color: #ffffff;
+      background-color: var(--bg);
     }
 
     #nouvelle-phrase {
-      background-color: #ffffff;
-      color: #000000;
-      border: 1px solid #000000;
+      background-color: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
       padding: 5px 8px;
       font-size: 0.9rem;
       width: 200px;
@@ -84,7 +115,7 @@
     }
 
     #nouvelle-phrase::placeholder {
-      color: #666666;
+      color: var(--placeholder);
     }
 
     #btn-ajouter {
@@ -97,7 +128,7 @@
       bottom: 48px;
       right: 16px;
       font-size: 0.85rem;
-      color: #000000;
+      color: var(--fg);
     }
 
     @media (max-width: 480px) {
@@ -108,6 +139,8 @@
   </style>
 </head>
 <body>
+
+  <button id="btn-theme" type="button">Dark mode</button>
 
   <p id="texte">hey yo respect!</p>
   <div id="actions">
@@ -126,6 +159,24 @@
     >
     <button id="btn-ajouter" type="submit">Ajouter</button>
   </form>
+
+  <script>
+    const btnTheme = document.getElementById("btn-theme");
+
+    function appliquerTheme(estSombre) {
+      document.body.classList.toggle("dark", estSombre);
+      btnTheme.textContent = estSombre ? "Light mode" : "Dark mode";
+    }
+
+    const themeSauvegarde = localStorage.getItem("heyyorespect_theme") === "dark";
+    appliquerTheme(themeSauvegarde);
+
+    btnTheme.addEventListener("click", () => {
+      const nouveauModeSombre = !document.body.classList.contains("dark");
+      localStorage.setItem("heyyorespect_theme", nouveauModeSombre ? "dark" : "light");
+      appliquerTheme(nouveauModeSombre);
+    });
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -235,7 +286,6 @@
     const btnAjouter = document.getElementById("btn-ajouter");
     const statutEl = document.getElementById("statut-ajout");
 
-    // Génère un identifiant propre et unique pour chaque phrase
     function getPhraseId(str) {
       let hash = 0;
       for (let i = 0; i < str.length; i++) {
@@ -255,7 +305,6 @@
       btnLike.disabled = dejaLike;
     }
 
-    // Charge les phrases et les likes une fois à l'ouverture (économise tes lectures Firebase)
     async function chargerDonnees() {
       try {
         const [snapPhrases, snapLikes] = await Promise.all([
@@ -307,7 +356,6 @@
       const id = getPhraseId(phrase);
       if (mesLikes.has(id)) return;
 
-      // Mise à jour immédiate à l'écran
       mesLikes.add(id);
       localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));
       const nouveauTotal = (likesMap.get(id) || 0) + 1;
@@ -319,7 +367,6 @@
           count: increment(1)
         }, { merge: true });
       } catch (err) {
-        // Annule localement si l'envoi échoue
         mesLikes.delete(id);
         localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));
         likesMap.set(id, nouveauTotal - 1);
