@@ -398,18 +398,4 @@
       try {
         await addDoc(phrasesRef, {
           texte: propre,
-          creeLe: serverTimestamp()
-        });
-        banque.push(propre);
-        inputPhrase.value = "";
-        afficherStatut("Ajouté !");
-      } catch (err) {
-        afficherStatut("Erreur d'envoi.");
-      } finally {
-        btnAjouter.disabled = false;
-      }
-    });
-  </script>
-
-</body>
-</html>
+          
