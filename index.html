@@ -153,6 +153,7 @@
 
   <p id="texte">hey yo respect!</p>
   <div id="actions">
+    <button id="btn-back" type="button" disabled>Back</button>
     <button id="btn-generer" type="button">Générer</button>
     <button id="btn-like" type="button">Like (0)</button>
   </div>
@@ -288,13 +289,62 @@
     const likesMap = new Map();
     const mesLikes = new Set(JSON.parse(localStorage.getItem("heyyorespect_likes") || "[]"));
 
+    // Mémoire des phrases déjà vues + historique d'un cran pour "Back"
+    const vues = new Set(JSON.parse(localStorage.getItem("heyyorespect_vues") || "[]"));
+    let dernierePhrase = null;
+    let phrasePrecedente = null;
+
     const texteEl = document.getElementById("texte");
+    const btnBack = document.getElementById("btn-back");
     const btnEl = document.getElementById("btn-generer");
     const btnLike = document.getElementById("btn-like");
     const formAjout = document.getElementById("ajout-container");
     const inputPhrase = document.getElementById("nouvelle-phrase");
     const btnAjouter = document.getElementById("btn-ajouter");
     const statutEl = document.getElementById("statut-ajout");
+
+    function sauvegarderVues() {
+      localStorage.setItem("heyyorespect_vues", JSON.stringify([...vues]));
+    }
+
+    function majBoutonBack() {
+      btnBack.disabled = !phrasePrecedente || phrasePrecedente === texteEl.textContent;
+    }
+
+    function choisirPhrasePonderee(liste, phraseActuelle) {
+      if (liste.length === 0) return null;
+      if (liste.length === 1) return liste[0];
+
+      // Si presque toute la banque a déjà été vue, on reset doucement en gardant la phrase actuelle
+      if (vues.size >= liste.length - 1) {
+        vues.clear();
+        vues.add(phraseActuelle);
+        sauvegarderVues();
+      }
+
+      const POIDS_NON_VUE = 8;
+      const POIDS_VUE = 1;
+
+      let total = 0;
+      const candidats = liste.map((phrase) => {
+        let poids = vues.has(phrase) ? POIDS_VUE : POIDS_NON_VUE;
+        if (phrase === phraseActuelle) {
+          poids = 0;
+        }
+        total += poids;
+        return { phrase, poids };
+      });
+
+      let tirage = Math.random() * total;
+      for (const item of candidats) {
+        tirage -= item.poids;
+        if (tirage <= 0) {
+          return item.phrase;
+        }
+      }
+
+      return candidats[candidats.length - 1].phrase;
+    }
 
     function ajusterTailleChamp() {
       const estMobile = window.innerWidth <= 480;
@@ -367,18 +417,30 @@
 
     chargerDonnees();
     majBoutonLike();
+    majBoutonBack();
+
+    btnBack.addEventListener("click", () => {
+      if (!phrasePrecedente) return;
+      texteEl.textContent = phrasePrecedente;
+      phrasePrecedente = null;
+      majBoutonBack();
+      majBoutonLike();
+    });
 
     btnEl.addEventListener("click", () => {
       if (banque.length <= 1) return;
 
       const courant = texteEl.textContent;
-      let choisi;
+      const choisi = choisirPhrasePonderee(banque, courant);
+      if (!choisi) return;
 
-      do {
-        choisi = banque[Math.floor(Math.random() * banque.length)];
-      } while (choisi === courant);
+      phrasePrecedente = courant;
+      dernierePhrase = choisi;
+      vues.add(choisi);
+      sauvegarderVues();
 
       texteEl.textContent = choisi;
+      majBoutonBack();
       majBoutonLike();
     });
 
