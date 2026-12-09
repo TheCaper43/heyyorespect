@@ -165,3 +165,385 @@
       <button id="btn-start" type="button">Jouer</button>
     </div>
   </div>
+
+  <div id="controls">
+    <button id="btn-left" type="button">← Gauche</button>
+    <button id="btn-right" type="button">Droite →</button>
+    <button id="btn-fire" type="button">Tirer</button>
+  </div>
+
+  <script>
+    const btnTheme = document.getElementById("btn-theme");
+    function appliquerTheme(estSombre) {
+      document.body.classList.toggle("dark", estSombre);
+      btnTheme.textContent = estSombre ? "Light" : "Dark";
+    }
+    appliquerTheme(localStorage.getItem("heyyorespect_theme") === "dark");
+    btnTheme.addEventListener("click", () => {
+      const sombre = !document.body.classList.contains("dark");
+      localStorage.setItem("heyyorespect_theme", sombre ? "dark" : "light");
+      appliquerTheme(sombre);
+    });
+
+    const banque = [
+      "hey yo respect!",
+      "Courir sous les palmiers",
+      "Un barbier",
+      "Un barbier?",
+      "J'arrive",
+      "C'est facile",
+      "Bourbon bourbier",
+      "Un pallier.",
+      "Un robot.",
+      "Des gants.",
+      "Un nue-main.",
+      "Faux David.",
+      "Vrai David.",
+      "Huit palliers.",
+      "Salut Boubou.",
+      "Sebastien",
+      "Facilement",
+      "Harold et Maude",
+      "8H40",
+      "Etienne",
+      "Le balon?",
+      "Une Horloge.",
+      "Une Horloge!",
+      "Une Horloge?",
+      "Oui.",
+      "Non.",
+      "Oui",
+      "Non",
+      "Peut-être.",
+      "Peur-être",
+      "Un bandeau noir",
+      "Freude Pop",
+      "Ulric OK",
+      "Dimanche",
+      "Lundi 23h",
+      "Un ordi",
+      "Mon skateboard",
+      "45"
+    ];
+
+    function piocherMots(quantite) {
+      const copie = banque.slice();
+      for (let i = copie.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = copie[i];
+        copie[i] = copie[j];
+        copie[j] = temp;
+      }
+      const out = [];
+      for (let k = 0; k < quantite; k++) {
+        out.push(copie[k % copie.length]);
+      }
+      return out;
+    }
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const scoreEl = document.getElementById("score");
+    const livesEl = document.getElementById("lives");
+    const waveEl = document.getElementById("wave");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlay-title");
+    const overlayMsg = document.getElementById("overlay-msg");
+    const btnStart = document.getElementById("btn-start");
+
+    const btnLeft = document.getElementById("btn-left");
+    const btnRight = document.getElementById("btn-right");
+    const btnFire = document.getElementById("btn-fire");
+
+    let enCours = false;
+    let score = 0;
+    let vies = 3;
+    let vague = 1;
+    let dernierTir = 0;
+    let dernierPas = 0;
+
+    const vaisseau = {
+      x: canvas.width / 2,
+      y: canvas.height - 34,
+      w: 36,
+      h: 22,
+      vitesse: 5
+    };
+
+    let tirs = [];
+    let ennemis = [];
+    let dirEnnemis = 1;
+    const pasHorizontal = 10;
+    const pasVertical = 12;
+    let intervallePasMs = 600;
+
+    const input = { left: false, right: false, fire: false };
+
+    function estSombre() {
+      return document.body.classList.contains("dark");
+    }
+
+    function couleurTexte() {
+      return estSombre() ? "#f2f2f2" : "#000000";
+    }
+
+    function couleurDegats(e) {
+      if (e.flash > 0) {
+        return estSombre() ? "#ffffff" : "#333333";
+      }
+      const ratio = e.hp / e.maxHp;
+      if (ratio > 0.66) return estSombre() ? "#f2f2f2" : "#000000";
+      if (ratio > 0.33) return estSombre() ? "#f59e0b" : "#b45309";
+      return estSombre() ? "#ef4444" : "#b91c1c";
+    }
+
+    function majHud() {
+      scoreEl.textContent = String(score);
+      livesEl.textContent = String(vies);
+      waveEl.textContent = String(vague);
+    }
+
+    function creerVague() {
+      ennemis = [];
+      const cols = 3;
+      const rows = Math.min(4, 2 + Math.floor((vague - 1) / 2));
+      const mots = piocherMots(cols * rows);
+      const pvCible = Math.min(4, 1 + Math.floor((vague - 1) / 2));
+
+      const espX = 102;
+      const espY = 38;
+      const departX = 80;
+      const departY = 44;
+
+      let idx = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          ennemis.push({
+            x: departX + c * espX,
+            y: departY + r * espY,
+            w: 88,
+            h: 24,
+            label: mots[idx++],
+            hp: pvCible,
+            maxHp: pvCible,
+            flash: 0
+          });
+        }
+      }
+
+      dirEnnemis = 1;
+      intervallePasMs = Math.max(280, 620 - (vague - 1) * 35);
+      dernierPas = Date.now();
+    }
+
+    function demarrerPartie() {
+      score = 0;
+      vies = 3;
+      vague = 1;
+      tirs = [];
+      vaisseau.x = canvas.width / 2;
+      majHud();
+      creerVague();
+      overlay.style.display = "none";
+      enCours = true;
+    }
+
+    function finPartie() {
+      enCours = false;
+      overlayTitle.textContent = "Terminé.";
+      overlayMsg.textContent = "Score final : " + score + " (Vague " + vague + ")";
+      btnStart.textContent = "Rejouer";
+      overlay.style.display = "flex";
+    }
+
+    function tirer() {
+      const maintenant = Date.now();
+      if (maintenant - dernierTir < 240) return;
+      dernierTir = maintenant;
+      tirs.push({
+        x: vaisseau.x,
+        y: vaisseau.y - 14,
+        vitesse: 8
+      });
+    }
+
+    function lierBouton(btn, prop) {
+      const activer = (e) => {
+        if (e.cancelable) e.preventDefault();
+        input[prop] = true;
+        btn.classList.add("pressed");
+        if (prop === "fire" && enCours) tirer();
+      };
+      const desactiver = (e) => {
+        if (e.cancelable) e.preventDefault();
+        input[prop] = false;
+        btn.classList.remove("pressed");
+      };
+
+      btn.addEventListener("touchstart", activer, { passive: false });
+      btn.addEventListener("touchend", desactiver, { passive: false });
+      btn.addEventListener("touchcancel", desactiver, { passive: false });
+      btn.addEventListener("mousedown", activer);
+      btn.addEventListener("mouseup", desactiver);
+      btn.addEventListener("mouseleave", desactiver);
+    }
+
+    lierBouton(btnLeft, "left");
+    lierBouton(btnRight, "right");
+    lierBouton(btnFire, "fire");
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a") input.left = true;
+      if (e.key === "ArrowRight" || e.key === "d") input.right = true;
+      if (e.key === " " || e.key === "ArrowUp") {
+        e.preventDefault();
+        input.fire = true;
+        if (enCours) tirer();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a") input.left = false;
+      if (e.key === "ArrowRight" || e.key === "d") input.right = false;
+      if (e.key === " " || e.key === "ArrowUp") input.fire = false;
+    });
+
+    btnStart.addEventListener("click", demarrerPartie);
+
+    function update() {
+      if (!enCours) return;
+
+      if (input.left) vaisseau.x -= vaisseau.vitesse;
+      if (input.right) vaisseau.x += vaisseau.vitesse;
+      if (input.fire) tirer();
+
+      const demiW = vaisseau.w / 2 + 8;
+      if (vaisseau.x < demiW) vaisseau.x = demiW;
+      if (vaisseau.x > canvas.width - demiW) vaisseau.x = canvas.width - demiW;
+
+      for (let i = 0; i < ennemis.length; i++) {
+        if (ennemis[i].flash > 0) ennemis[i].flash -= 1;
+      }
+
+      for (let i = tirs.length - 1; i >= 0; i--) {
+        tirs[i].y -= tirs[i].vitesse;
+        if (tirs[i].y < -10) {
+          tirs.splice(i, 1);
+        }
+      }
+
+      const maintenant = Date.now();
+      if (maintenant - dernierPas >= intervallePasMs) {
+        dernierPas = maintenant;
+
+        let frapperaBord = false;
+        for (let i = 0; i < ennemis.length; i++) {
+          const prochainX = ennemis[i].x + dirEnnemis * pasHorizontal;
+          if (prochainX + ennemis[i].w / 2 >= canvas.width - 8 || prochainX - ennemis[i].w / 2 <= 8) {
+            frapperaBord = true;
+            break;
+          }
+        }
+
+        if (frapperaBord) {
+          dirEnnemis *= -1;
+          for (let i = 0; i < ennemis.length; i++) {
+            ennemis[i].y += pasVertical;
+          }
+        } else {
+          for (let i = 0; i < ennemis.length; i++) {
+            ennemis[i].x += dirEnnemis * pasHorizontal;
+          }
+        }
+      }
+
+      for (let i = tirs.length - 1; i >= 0; i--) {
+        const t = tirs[i];
+        let touche = false;
+
+        for (let j = ennemis.length - 1; j >= 0; j--) {
+          const e = ennemis[j];
+          if (
+            t.x >= e.x - e.w / 2 &&
+            t.x <= e.x + e.w / 2 &&
+            t.y >= e.y - e.h / 2 &&
+            t.y <= e.y + e.h / 2
+          ) {
+            e.hp -= 1;
+            e.flash = 4;
+            touche = true;
+            score += 5;
+
+            if (e.hp <= 0) {
+              ennemis.splice(j, 1);
+              score += 10;
+            }
+            majHud();
+            break;
+          }
+        }
+
+        if (touche) {
+          tirs.splice(i, 1);
+        }
+      }
+
+      for (let i = 0; i < ennemis.length; i++) {
+        if (ennemis[i].y + ennemis[i].h / 2 >= vaisseau.y - 12) {
+          vies -= 1;
+          majHud();
+          if (vies <= 0) {
+            finPartie();
+            return;
+          } else {
+            creerVague();
+            return;
+          }
+        }
+      }
+
+      if (ennemis.length === 0) {
+        vague += 1;
+        majHud();
+        creerVague();
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const fg = couleurTexte();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      ctx.fillStyle = fg;
+      ctx.strokeStyle = fg;
+      ctx.font = 'bold 24px "Times New Roman", Times, serif';
+      ctx.fillText("/▲\\", vaisseau.x, vaisseau.y);
+
+      ctx.font = '18px "Times New Roman", Times, serif';
+      for (let i = 0; i < tirs.length; i++) {
+        ctx.fillText("|", tirs[i].x, tirs[i].y);
+      }
+
+      ctx.font = '14px "Times New Roman", Times, serif';
+      for (let i = 0; i < ennemis.length; i++) {
+        const e = ennemis[i];
+        const col = couleurDegats(e);
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.strokeRect(e.x - e.w / 2, e.y - e.h / 2, e.w, e.h);
+        ctx.fillText(e.label, e.x, e.y + 1, e.w - 8);
+      }
+    }
+
+    function boucle() {
+      update();
+      draw();
+      requestAnimationFrame(boucle);
+    }
+
+    requestAnimationFrame(boucle);
+  </script>
+</body>
+</html>
