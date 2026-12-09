@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Le musée de hey yo respect!</title>
+<style>
+  :root { --bg:#fff; --fg:#000; --hover:#f4f4f4; }
+  body.dark { --bg:#0e0e0e; --fg:#f2f2f2; --hover:#1c1c1c; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:"Times New Roman",Times,Georgia,serif; }
+  html, body { height:100%; overflow:hidden; background:var(--bg); color:var(--fg); touch-action:none; }
+  #c { display:block; width:100vw; height:100vh; }
+  button, a.btn { background:var(--bg); color:var(--fg); border:1px solid var(--fg); padding:5px 12px;
+    font-size:.95rem; cursor:pointer; text-decoration:none; position:fixed; }
+  button:hover, a.btn:hover { background:var(--hover); }
+  #retour { top:16px; left:16px; }
+  #melanger { top:16px; right:16px; }
+  #aide { position:fixed; bottom:16px; left:16px; font-size:.9rem; background:var(--bg); padding:3px 8px; border:1px solid var(--fg); }
+  #pad { display:none; position:fixed; bottom:16px; right:16px; grid-template:repeat(2,52px)/repeat(3,52px); gap:6px; }
+  #pad button { position:static; font-size:1.3rem; padding:0; }
+  #pad [data-k=ArrowUp] { grid-area:1/2; } #pad [data-k=ArrowLeft] { grid-area:2/1; }
+  #pad [data-k=ArrowDown] { grid-area:2/2; } #pad [data-k=ArrowRight] { grid-area:2/3; }
+  @media (pointer:coarse) { #pad { display:grid; } #aide { display:none; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<a id="retour" class="btn" href="/">Retourner au menu principal</a>
+<button id="melanger" type="button">Mélanger les toiles</button>
+<div id="aide">Flèches ou WASD pour marcher</div>
+<div id="pad">
+  <button type="button" data-k="ArrowUp">▲</button>
+  <button type="button" data-k="ArrowLeft">◀</button>
+  <button type="button" data-k="ArrowDown">▼</button>
+  <button type="button" data-k="ArrowRight">▶</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const dark = localStorage.getItem("heyyorespect_theme") === "dark";
+document.body.classList.toggle("dark", dark);
+
+/* ---------- Phrases (Firebase) ---------- */
+let phrases = ["hey yo respect!", "Un barbier?", "Une Horloge!", "Mon skateboard", "Harold et Maude", "Courir sous les palmiers"];
+try {
+  const db = getFirestore(initializeApp({
+    apiKey: "AIzaSyCaEt0jXqxHYDntRM5wELKi3JBWOGW_hSw",
+    authDomain: "heyyorespect-7c129.firebaseapp.com",
+    projectId: "heyyorespect-7c129",
+    storageBucket: "heyyorespect-7c129.firebasestorage.app",
+    messagingSenderId: "588742730120",
+    appId: "1:588742730120:web:7c06b4af73573e89859a3d"
+  }));
+  const snap = await getDocs(collection(db, "phrases"));
+  snap.forEach(d => { const t = d.data().texte; if (typeof t === "string" && t.trim()) phrases.push(t.trim()); });
+  phrases = [...new Set(phrases)];
+} catch (e) { /* hors-ligne : on garde les phrases de secours */ }
+
+/* ---------- Scène ---------- */
+const wallColor = dark ? 0x2a2a2a : 0xf0f0f0, bg = dark ? 0x0e0e0e : 0xdddddd;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("c"), antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(bg);
+const cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 0.4); sun.position.set(5, 10, 5); scene.add(sun);
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+}
+addEventListener("resize", resize); resize();
+
+const mat = c => new THREE.MeshLambertMaterial({ color: c });
+function box(w, h, d, color, x, y, z, parent) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+  m.position.set(x, y, z); parent.add(m); return m;
+}
+
+// Plancher en damier
+const cv = document.createElement("canvas"); cv.width = cv.height = 2;
+const cx = cv.getContext("2d");
+cx.fillStyle = dark ? "#444" : "#e4e4e4"; cx.fillRect(0, 0, 2, 2);
+cx.fillStyle = dark ? "#222" : "#9a9a9a"; cx.fillRect(0, 0, 1, 1); cx.fillRect(1, 1, 1, 1);
+const damier = new THREE.CanvasTexture(cv);
+damier.magFilter = THREE.NearestFilter; damier.wrapS = damier.wrapT = THREE.RepeatWrapping; damier.repeat.set(12, 12);
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshLambertMaterial({ map: damier }));
+sol.rotation.x = -Math.PI / 2; scene.add(sol);
+
+// Murs
+box(24.8, 5, .4, wallColor, 0, 2.5, -12.2, scene);
+box(24.8, 5, .4, wallColor, 0, 2.5, 12.2, scene);
+box(.4, 5, 24.8, wallColor, 12.2, 2.5, 0, scene);
+box(.4, 5, 24.8, wallColor, -12.2, 2.5, 0, scene);
+
+/* ---------- Toiles ---------- */
+function wrap(x, t, w) {
+  const out = []; let cur = "";
+  for (const mot of t.split(/\s+/)) {
+    const test = cur ? cur + " " + mot : mot;
+    if (x.measureText(test).width > w && cur) { out.push(cur); cur = mot; } else cur = test;
+  }
+  out.push(cur); return out;
+}
+function texteToile(txt) {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 340;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, 512, 340);
+  x.fillStyle = "#000"; x.textAlign = "center"; x.textBaseline = "middle";
+  let size = 48, lignes;
+  for (; size > 14; size -= 2) {
+    x.font = size + "px 'Times New Roman', serif";
+    lignes = wrap(x, txt, 440);
+    if (lignes.length * size * 1.2 < 300) break;
+  }
+  lignes.forEach((l, i) => x.fillText(l, 256, 170 + (i - (lignes.length - 1) / 2) * size * 1.2));
+  return new THREE.CanvasTexture(c);
+}
+
+const toiles = [];
+[{ x: 0, z: -12, r: 0 }, { x: 0, z: 12, r: Math.PI }, { x: 12, z: 0, r: -Math.PI / 2 }, { x: -12, z: 0, r: Math.PI / 2 }]
+.forEach(w => {
+  const g = new THREE.Group(); g.position.set(w.x, 0, w.z); g.rotation.y = w.r; scene.add(g);
+  [-7, 0, 7].forEach(off => {
+    box(3.4, 2.4, .1, 0x000000, off, 2.5, .05, g);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(3, 2), new THREE.MeshBasicMaterial());
+    p.position.set(off, 2.5, .11); g.add(p); toiles.push(p);
+  });
+});
+
+function remplir() {
+  const m = [...phrases].sort(() => Math.random() - .5);
+  toiles.forEach((p, i) => {
+    if (p.material.map) p.material.map.dispose();
+    p.material.map = texteToile(m[i % m.length]);
+    p.material.needsUpdate = true;
+  });
+}
+remplir();
+document.getElementById("melanger").onclick = remplir;
+
+/* ---------- Personnage ---------- */
+function membre(parent, x, y, h, w, color) {
+  const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g);
+  box(w, h, w, color, 0, -h / 2, 0, g); return g;
+}
+const hero = new THREE.Group();
+box(.6, .8, .35, 0x111111, 0, 1, 0, hero);          // corps
+box(.45, .45, .4, 0xf1c27d, 0, 1.65, 0, hero);       // tête
+box(.07, .07, .02, 0x000000, -.1, 1.72, .21, hero);  // yeux
+box(.07, .07, .02, 0x000000, .1, 1.72, .21, hero);
+box(.3, .07, .04, 0x000000, 0, 1.6, .21, hero);      // moustache de barbier
+const jG = membre(hero, -.16, .6, .6, .22, 0x333333), jD = membre(hero, .16, .6, .6, .22, 0x333333);
+const bG = membre(hero, -.4, 1.35, .6, .16, 0xf1c27d), bD = membre(hero, .4, 1.35, .6, .16, 0xf1c27d);
+hero.position.set(0, 0, 8); hero.rotation.y = Math.PI;
+scene.add(hero);
+
+/* ---------- Contrôles ---------- */
+const keys = {};
+addEventListener("keydown", e => { keys[e.code] = true; if (e.code.startsWith("Arrow")) e.preventDefault(); });
+addEventListener("keyup", e => { keys[e.code] = false; });
+document.querySelectorAll("#pad button").forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener("pointerdown", e => { e.preventDefault(); keys[k] = true; });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, () => { keys[k] = false; }));
+});
+const held = (a, b) => keys[a] || keys[b];
+const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+
+/* ---------- Boucle ---------- */
+const clock = new THREE.Clock(); let t = 0;
+function boucle() {
+  requestAnimationFrame(boucle);
+  const dt = Math.min(clock.getDelta(), .05);
+  const tourne = (held("ArrowLeft", "KeyA") ? 1 : 0) - (held("ArrowRight", "KeyD") ? 1 : 0);
+  const avance = (held("ArrowUp", "KeyW") ? 1 : 0) - (held("ArrowDown", "KeyS") ? 1 : 0);
+  hero.rotation.y += tourne * 2.4 * dt;
+  const v = avance * (avance > 0 ? 5 : 3) * dt;
+  hero.position.x = clamp(hero.position.x + Math.sin(hero.rotation.y) * v, 11.3);
+  hero.position.z = clamp(hero.position.z + Math.cos(hero.rotation.y) * v, 11.3);
+
+  if (avance) t += dt * 10;
+  const s = avance ? Math.sin(t) * .8 : 0;
+  jG.rotation.x = s; jD.rotation.x = -s; bG.rotation.x = -s; bD.rotation.x = s;
+
+  const fx = Math.sin(hero.rotation.y), fz = Math.cos(hero.rotation.y);
+  const cible = new THREE.Vector3(clamp(hero.position.x - fx * 5, 11.6), 3.2, clamp(hero.position.z - fz * 5, 11.6));
+  cam.position.lerp(cible, .12);
+  cam.lookAt(hero.position.x, 1.4, hero.position.z);
+  renderer.render(scene, cam);
+}
+cam.position.set(0, 3.2, 13);
+boucle();
+</script>
+</body>
+</html>
