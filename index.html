@@ -1,7 +1,264 @@
-    // Dépôt d'images (easter eggs) — ajoute les noms de tes fichiers uploadés sur GitHub
-    const banqueImages = [
-      "secret.jpeg"
-    ];
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>hey yo respect!</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #000000;
+      --muted: #555555;
+      --placeholder: #666666;
+      --border: #000000;
+      --border-disabled: #888888;
+      --hover: #f4f4f4;
+      --active: #e6e6e6;
+    }
+
+    body.dark {
+      --bg: #0e0e0e;
+      --fg: #f2f2f2;
+      --muted: #aaaaaa;
+      --placeholder: #888888;
+      --border: #f2f2f2;
+      --border-disabled: #555555;
+      --hover: #1c1c1c;
+      --active: #2a2a2a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Times New Roman", Times, Georgia, serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    #btn-theme {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+    }
+
+    #btn-secret {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+    }
+
+    #vue-principale {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    #vue-secret {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      max-width: 90vw;
+    }
+
+    #image-secret {
+      max-width: 100%;
+      max-height: 75vh;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    #texte {
+      font-size: 1.45rem;
+      font-weight: normal;
+      margin-bottom: 1.4rem;
+      max-width: 600px;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    #actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background-color: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--hover);
+    }
+
+    button:active:not(:disabled) {
+      background-color: var(--active);
+    }
+
+    button:disabled {
+      cursor: default;
+      color: var(--muted);
+      border-color: var(--border-disabled);
+    }
+
+    /* Boîte d'ajout en bas à droite */
+    #ajout-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      background-color: var(--bg);
+      max-width: calc(100vw - 80px);
+    }
+
+    #nouvelle-phrase {
+      background-color: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      font-size: 0.9rem;
+      line-height: 1.25;
+      width: 200px;
+      min-height: 29px;
+      max-height: 160px;
+      resize: none;
+      overflow-y: auto;
+      outline: none;
+      display: block;
+    }
+
+    #nouvelle-phrase::placeholder {
+      color: var(--placeholder);
+    }
+
+    #btn-ajouter {
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    #statut-ajout {
+      position: fixed;
+      bottom: 52px;
+      right: 16px;
+      font-size: 0.85rem;
+      color: var(--fg);
+    }
+
+    @media (max-width: 480px) {
+      #nouvelle-phrase {
+        width: 145px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="btn-theme" type="button">Dark mode</button>
+
+  <div id="vue-principale">
+    <p id="texte">hey yo respect!</p>
+    <div id="actions">
+      <button id="btn-back" type="button" disabled>Back</button>
+      <button id="btn-generer" type="button">Générer</button>
+      <button id="btn-like" type="button">Like (0)</button>
+      <button id="btn-games" type="button" onclick="window.location.href='/games'">Games</button>
+    </div>
+
+    <p id="statut-ajout"></p>
+    <button id="btn-secret" type="button">?</button>
+
+    <form id="ajout-container">
+      <textarea
+        id="nouvelle-phrase"
+        rows="1"
+        placeholder="Ajouter une phrase..."
+        maxlength="150"
+        autocomplete="off"
+        enterkeyhint="enter"
+      ></textarea>
+      <button id="btn-ajouter" type="submit">Ajouter</button>
+    </form>
+  </div>
+
+  <div id="vue-secret">
+    <img id="image-secret" src="" alt="?">
+    <button id="btn-retour-menu" type="button">Retourner au menu principal</button>
+  </div>
+
+  <script>
+    const btnTheme = document.getElementById("btn-theme");
+
+    function appliquerTheme(estSombre) {
+      document.body.classList.toggle("dark", estSombre);
+      btnTheme.textContent = estSombre ? "Light mode" : "Dark mode";
+    }
+
+    const themeSauvegarde = localStorage.getItem("heyyorespect_theme") === "dark";
+    appliquerTheme(themeSauvegarde);
+
+    btnTheme.addEventListener("click", () => {
+      const nouveauModeSombre = !document.body.classList.contains("dark");
+      localStorage.setItem("heyyorespect_theme", nouveauModeSombre ? "dark" : "light");
+      appliquerTheme(nouveauModeSombre);
+    });
+
+    // Dépôt d'images chargé automatiquement depuis le dossier "easter-eggs" sur GitHub
+    const REPO_OWNER = "TheCaper43";
+    const REPO_NAME = "heyyorespect";
+    const DOSSIER_IMAGES = "easter-eggs";
+
+    // Secours si l'API GitHub ne répond pas ou si le dossier n'existe pas encore
+    let banqueImages = ["secret.jpeg"];
+
+    async function chargerBanqueImages() {
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DOSSIER_IMAGES}`
+        );
+        if (!res.ok) return;
+        const fichiers = await res.json();
+        if (!Array.isArray(fichiers)) return;
+
+        const urls = fichiers
+          .filter((f) => f.type === "file" && /\.(jpe?g|png|webp|gif)$/i.test(f.name))
+          .map((f) => `${DOSSIER_IMAGES}/${encodeURIComponent(f.name)}`);
+
+        if (urls.length > 0) {
+          banqueImages = urls;
+        }
+      } catch (err) {
+        // Garde la liste de secours
+      }
+    }
 
     const vuePrincipale = document.getElementById("vue-principale");
     const vueSecret = document.getElementById("vue-secret");
@@ -44,6 +301,327 @@
       afficherVue(window.location.search === "?", false);
     });
 
-    if (window.location.search === "?") {
-      afficherVue(true, false);
+    chargerBanqueImages().then(() => {
+      if (window.location.search === "?") {
+        afficherVue(true, false);
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      getDocs,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCaEt0jXqxHYDntRM5wELKi3JBWOGW_hSw",
+      authDomain: "heyyorespect-7c129.firebaseapp.com",
+      projectId: "heyyorespect-7c129",
+      storageBucket: "heyyorespect-7c129.firebasestorage.app",
+      messagingSenderId: "588742730120",
+      appId: "1:588742730120:web:7c06b4af73573e89859a3d",
+      measurementId: "G-K7ZNGR0PZP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const phrasesRef = collection(db, "phrases");
+    const likesColRef = collection(db, "likes");
+
+    const banqueDeBase = [
+      "hey yo respect!",
+      "Courir sous les palmiers",
+      "Un barbier",
+      "Un barbier?",
+      "J'arrive",
+      "C'est facile",
+      "Bourbon bourbier",
+      "Un pallier.",
+      "As-tu vu le genre de spectre? Je trouve ca cool l'idée de.",
+      "L'idée d'un raccourci.",
+      "Un robot.",
+      "Des gants.",
+      "Un nue-main.",
+      "Faux David.",
+      "Vrai David.",
+      "Huit palliers.",
+      "Salut Boubou.",
+      "Avoir le gout de faire fuck off j'achete une barouette.",
+      "Sebastien",
+      "Garnier est fructis, donc color resist.",
+      "C'est qui l'ombudsman",
+      "Facilement",
+      "Ici c'est la cuisine et il y a des règles",
+      "Harold et Maude",
+      "L'émoticone du vieux en genre de suit floride qui aplaudit.",
+      "On se rappel du nombre 14.",
+      "Serieux, l'agence du revenue du Canada .... ARC!!!!",
+      "19 Janvier 2003",
+      "De la violence boursière",
+      "J'en ai marre de vos conneries les mecs! C'est le balais haut ou le balais bas ?!",
+      "Croire au velour.",
+      "Je croyais que c'était vous",
+      "8H40",
+      "Quelle heure est-il?",
+      "C'est magré mon age.",
+      "Etienne",
+      "Le balon?",
+      "Une Horloge.",
+      "Une Horloge!",
+      "Une Horloge?",
+      "Oui.",
+      "Non.",
+      "Oui",
+      "Non",
+      "Peut-être.",
+      "Peur-être",
+      "Un bandeau noir",
+      "Burden The Bordock",
+      "Forester Mainstream Deck (V1.02)",
+      "Miriam Allister",
+      "Le cougar et les cameras. (Boulevard of Broken Dreams Edition 2005)",
+      "Freude Pop",
+      "Malie Burposlap",
+      "Fredie Maldumpsky",
+      "Ulric OK",
+      "L'autre après",
+      "On peut pas reculer",
+      "Bi bop a lula",
+      "Dimanche",
+      "Lundi 23h",
+      "Un ordi",
+      "Le drapeau du quebec c'est genre in demi-siecle.",
+      "Cours autant que tu veux, yer ta mouer le skateboard.",
+      "Mon skateboard",
+      "45"
+    ];
+
+    let banque = [...banqueDeBase];
+    const likesMap = new Map();
+    const mesLikes = new Set(JSON.parse(localStorage.getItem("heyyorespect_likes") || "[]"));
+
+    const vues = new Set(JSON.parse(localStorage.getItem("heyyorespect_vues") || "[]"));
+    let dernierePhrase = null;
+    let phrasePrecedente = null;
+
+    const texteEl = document.getElementById("texte");
+    const btnBack = document.getElementById("btn-back");
+    const btnEl = document.getElementById("btn-generer");
+    const btnLike = document.getElementById("btn-like");
+    const formAjout = document.getElementById("ajout-container");
+    const inputPhrase = document.getElementById("nouvelle-phrase");
+    const btnAjouter = document.getElementById("btn-ajouter");
+    const statutEl = document.getElementById("statut-ajout");
+
+    function sauvegarderVues() {
+      localStorage.setItem("heyyorespect_vues", JSON.stringify([...vues]));
     }
+
+    function majBoutonBack() {
+      btnBack.disabled = !phrasePrecedente || phrasePrecedente === texteEl.textContent;
+    }
+
+    function choisirPhrasePonderee(liste, phraseActuelle) {
+      if (liste.length === 0) return null;
+      if (liste.length === 1) return liste[0];
+
+      if (vues.size >= liste.length - 1) {
+        vues.clear();
+        vues.add(phraseActuelle);
+        sauvegarderVues();
+      }
+
+      const POIDS_NON_VUE = 8;
+      const POIDS_VUE = 1;
+
+      let total = 0;
+      const candidats = liste.map((phrase) => {
+        let poids = vues.has(phrase) ? POIDS_VUE : POIDS_NON_VUE;
+        if (phrase === phraseActuelle) {
+          poids = 0;
+        }
+        total += poids;
+        return { phrase, poids };
+      });
+
+      let tirage = Math.random() * total;
+      for (const item of candidats) {
+        tirage -= item.poids;
+        if (tirage <= 0) {
+          return item.phrase;
+        }
+      }
+
+      return candidats[candidats.length - 1].phrase;
+    }
+
+    function ajusterTailleChamp() {
+      const estMobile = window.innerWidth <= 480;
+      const largeurBase = estMobile ? 145 : 200;
+      const largeurMax = Math.min(420, window.innerWidth - 150);
+
+      inputPhrase.style.width = largeurBase + "px";
+      inputPhrase.style.height = "auto";
+
+      const longueur = inputPhrase.value.length;
+      if (longueur > 22) {
+        const extra = Math.min(largeurMax - largeurBase, (longueur - 22) * 5);
+        inputPhrase.style.width = (largeurBase + extra) + "px";
+      }
+
+      const nouvelleHauteur = Math.min(160, Math.max(29, inputPhrase.scrollHeight));
+      inputPhrase.style.height = nouvelleHauteur + "px";
+    }
+
+    inputPhrase.addEventListener("input", ajusterTailleChamp);
+    window.addEventListener("resize", ajusterTailleChamp);
+
+    function getPhraseId(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return "p_" + Math.abs(hash).toString(36) + "_" + str.length;
+    }
+
+    function majBoutonLike() {
+      const phrase = texteEl.textContent;
+      const id = getPhraseId(phrase);
+      const count = likesMap.get(id) || 0;
+      const dejaLike = mesLikes.has(id);
+
+      btnLike.textContent = dejaLike ? `Liké (${count})` : `Like (${count})`;
+      btnLike.disabled = dejaLike;
+    }
+
+    async function chargerDonnees() {
+      try {
+        const [snapPhrases, snapLikes] = await Promise.all([
+          getDocs(phrasesRef),
+          getDocs(likesColRef)
+        ]);
+
+        const phrasesVisiteurs = [];
+        snapPhrases.forEach((d) => {
+          const data = d.data();
+          if (data && typeof data.texte === "string" && data.texte.trim().length > 0) {
+            phrasesVisiteurs.push(data.texte.trim());
+          }
+        });
+        banque = [...new Set([...banqueDeBase, ...phrasesVisiteurs])];
+
+        snapLikes.forEach((d) => {
+          const data = d.data();
+          if (data && typeof data.count === "number") {
+            likesMap.set(d.id, data.count);
+          }
+        });
+
+        majBoutonLike();
+      } catch (err) {
+        // Garde la banque de base si hors-ligne
+      }
+    }
+
+    chargerDonnees();
+    majBoutonLike();
+    majBoutonBack();
+
+    btnBack.addEventListener("click", () => {
+      if (!phrasePrecedente) return;
+      texteEl.textContent = phrasePrecedente;
+      phrasePrecedente = null;
+      majBoutonBack();
+      majBoutonLike();
+    });
+
+    btnEl.addEventListener("click", () => {
+      if (banque.length <= 1) return;
+
+      const courant = texteEl.textContent;
+      const choisi = choisirPhrasePonderee(banque, courant);
+      if (!choisi) return;
+
+      phrasePrecedente = courant;
+      dernierePhrase = choisi;
+      vues.add(choisi);
+      sauvegarderVues();
+
+      texteEl.textContent = choisi;
+      majBoutonBack();
+      majBoutonLike();
+    });
+
+    btnLike.addEventListener("click", async () => {
+      const phrase = texteEl.textContent;
+      const id = getPhraseId(phrase);
+      if (mesLikes.has(id)) return;
+
+      mesLikes.add(id);
+      localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));
+      const nouveauTotal = (likesMap.get(id) || 0) + 1;
+      likesMap.set(id, nouveauTotal);
+      majBoutonLike();
+
+      try {
+        await setDoc(doc(db, "likes", id), {
+          count: increment(1)
+        }, { merge: true });
+      } catch (err) {
+        mesLikes.delete(id);
+        localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));
+        likesMap.set(id, nouveauTotal - 1);
+        majBoutonLike();
+      }
+    });
+
+    let timerStatut;
+    function afficherStatut(msg) {
+      statutEl.textContent = msg;
+      clearTimeout(timerStatut);
+      timerStatut = setTimeout(() => {
+        statutEl.textContent = "";
+      }, 2500);
+    }
+
+    formAjout.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const propre = inputPhrase.value.trim();
+      if (!propre) return;
+
+      if (banque.some((p) => p.toLowerCase() === propre.toLowerCase())) {
+        afficherStatut("Déjà dans la liste.");
+        inputPhrase.value = "";
+        ajusterTailleChamp();
+        return;
+      }
+
+      btnAjouter.disabled = true;
+      try {
+        await addDoc(phrasesRef, {
+          texte: propre,
+          creeLe: serverTimestamp()
+        });
+        banque.push(propre);
+        inputPhrase.value = "";
+        ajusterTailleChamp();
+        afficherStatut("Ajouté !");
+      } catch (err) {
+        afficherStatut("Erreur d'envoi.");
+      } finally {
+        btnAjouter.disabled = false;
+      }
+    });
+  </script>
+
+</body>
+</html>
