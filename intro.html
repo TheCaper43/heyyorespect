@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Wars - hey yo respect!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Times New Roman", Times, Georgia, serif; }
+  html, body { height: 100%; overflow: hidden; background: #000; color: #fff; }
+
+  /* Fond d'espace */
+  #etoiles {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    background: radial-gradient(ellipse at 50% 120%, #1b2350 0%, #0a0d24 45%, #000 100%);
+  }
+
+  /* Défilement en perspective */
+  #scene {
+    position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+    perspective: 450px; perspective-origin: 50% 25%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 32%);
+  }
+  #tilt {
+    position: absolute; left: 50%; bottom: 0; height: 0;
+    width: min(88vw, 720px);
+    transform-origin: 50% 100%;
+    transform: translateX(-50%) rotateX(52deg);
+  }
+  #roll { position: absolute; left: 0; right: 0; bottom: 0; will-change: transform; }
+  .copie p {
+    font-size: clamp(1.5rem, 4.2vw, 2.6rem);
+    font-weight: bold;
+    line-height: 1.35;
+    text-align: center;
+    color: #ffd54a;
+    margin-bottom: 1.4em;
+    white-space: pre-line;
+  }
+
+  /* Boutons */
+  button, a.btn {
+    position: fixed; z-index: 2;
+    background: rgba(0, 0, 0, .65); color: #fff; border: 1px solid #fff;
+    padding: 5px 12px; font-size: .95rem; cursor: pointer; text-decoration: none;
+  }
+  button:hover, a.btn:hover { background: rgba(255, 255, 255, .18); }
+  #retour { top: 16px; left: 16px; }
+  #commandes {
+    position: fixed; z-index: 2; bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: 94vw;
+  }
+  #commandes button { position: static; }
+
+  /* Petit message affiché seulement si le navigateur bloque la musique */
+  #indice {
+    position: fixed; z-index: 2; top: 56px; left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: 90vw; text-align: center;
+    background: rgba(0, 0, 0, .65); border: 1px solid #fff; padding: 5px 12px; font-size: .95rem;
+  }
+  #indice[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="etoiles"></canvas>
+
+<div id="scene">
+  <div id="tilt"><div id="roll"></div></div>
+</div>
+
+<audio id="musique" src="Star%20Wars%20(Main%20Theme).mp3" loop preload="metadata"></audio>
+
+<a id="retour" class="btn" href="/">Retourner au menu principal</a>
+<p id="indice" hidden>Cliquer n'importe où pour activer la musique</p>
+<div id="commandes">
+  <button id="btn-pause" type="button">Pause</button>
+  <button id="btn-son" type="button">Couper le son</button>
+  <button id="btn-lent" type="button" aria-label="Plus lent">Plus lent</button>
+  <button id="btn-vite" type="button" aria-label="Plus vite">Plus vite</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const banqueDeBase = [
+  "hey yo respect!", "Courir sous les palmiers", "Un barbier", "Un barbier?", "J'arrive", "C'est facile",
+  "Bourbon bourbier", "Un pallier.", "As-tu vu le genre de spectre? Je trouve ca cool l'idée de.",
+  "L'idée d'un raccourci.", "Un robot.", "Des gants.", "Un nue-main.", "Faux David.", "Vrai David.",
+  "Huit palliers.", "Salut Boubou.", "Avoir le gout de faire fuck off j'achete une barouette.", "Sebastien",
+  "Garnier est fructis, donc color resist.", "C'est qui l'ombudsman", "Facilement",
+  "Ici c'est la cuisine et il y a des règles", "Harold et Maude",
+  "L'émoticone du vieux en genre de suit floride qui aplaudit.", "On se rappel du nombre 14.",
+  "Serieux, l'agence du revenue du Canada .... ARC!!!!", "19 Janvier 2003", "De la violence boursière",
+  "J'en ai marre de vos conneries les mecs! C'est le balais haut ou le balais bas ?!", "Croire au velour.",
+  "Je croyais que c'était vous", "8H40", "Quelle heure est-il?", "C'est magré mon age.", "Etienne",
+  "Le balon?", "Une Horloge.", "Une Horloge!", "Une Horloge?", "Oui.", "Non.", "Oui", "Non", "Peut-être.",
+  "Peur-être", "Un bandeau noir", "Burden The Bordock", "Forester Mainstream Deck (V1.02)", "Miriam Allister",
+  "Le cougar et les cameras. (Boulevard of Broken Dreams Edition 2005)", "Freude Pop", "Malie Burposlap",
+  "Fredie Maldumpsky", "Ulric OK", "L'autre après", "On peut pas reculer", "Bi bop a lula", "Dimanche",
+  "Lundi 23h", "Un ordi", "Le drapeau du quebec c'est genre in demi-siecle.",
+  "Cours autant que tu veux, yer ta mouer le skateboard.", "Mon skateboard", "45"
+];
+
+/* ---------- Phrases : banque de base + celles des visiteurs (Firebase) ---------- */
+let phrases = [...banqueDeBase];
+try {
+  const db = getFirestore(initializeApp({
+    apiKey: "AIzaSyCaEt0jXqxHYDntRM5wELKi3JBWOGW_hSw",
+    authDomain: "heyyorespect-7c129.firebaseapp.com",
+    projectId: "heyyorespect-7c129",
+    storageBucket: "heyyorespect-7c129.firebasestorage.app",
+    messagingSenderId: "588742730120",
+    appId: "1:588742730120:web:7c06b4af73573e89859a3d"
+  }));
+  const snap = await Promise.race([
+    getDocs(collection(db, "phrases")),
+    new Promise((_, rejeter) => setTimeout(rejeter, 3000))
+  ]);
+  snap.forEach(d => { const t = d.data().texte; if (typeof t === "string" && t.trim()) phrases.push(t.trim()); });
+  phrases = [...new Set(phrases)];
+} catch (e) { /* hors-ligne ou lent : on garde la banque de base */ }
+
+// Mélange une fois, pour que l'ordre change à chaque visite
+for (let i = phrases.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [phrases[i], phrases[j]] = [phrases[j], phrases[i]];
+}
+
+/* ---------- Défilement infini ----------
+   Le rouleau contient 3 copies identiques de la liste. Une fois qu'une copie
+   est passée, on recule d'une copie : le texte ne s'arrête donc jamais. */
+const roll = document.getElementById("roll");
+let H1 = 0, y = 0;
+
+function construire() {
+  roll.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const copie = document.createElement("div");
+    copie.className = "copie";
+    phrases.forEach(t => { const p = document.createElement("p"); p.textContent = t; copie.appendChild(p); });
+    roll.appendChild(copie);
+  }
+  H1 = roll.firstElementChild.offsetHeight;
+  y = 3 * H1; // départ : la première phrase entre par le bas
+}
+construire();
+
+addEventListener("resize", () => {
+  const phase = y / H1;
+  H1 = roll.firstElementChild.offsetHeight;
+  y = phase * H1;
+});
+
+const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Si l'option « réduire les animations » est active, on attend que la personne appuie sur Lecture
+let enPause = reduit, vitesse = 45; // vitesse en pixels par seconde
+
+const musique = document.getElementById("musique");
+musique.volume = .7;
+const btnPause = document.getElementById("btn-pause");
+const btnSon = document.getElementById("btn-son");
+const indice = document.getElementById("indice");
+
+const MSG_BLOQUE = "Cliquer n'importe où pour activer la musique";
+const MSG_INTROUVABLE = "Fichier audio introuvable : Star Wars (Main Theme).mp3 doit être dans GitHub, au même endroit que intro.html";
+
+function montrerIndice() {
+  indice.textContent = musique.error ? MSG_INTROUVABLE : MSG_BLOQUE;
+  indice.hidden = false;
+}
+musique.addEventListener("error", montrerIndice);
+
+function jouerMusique() {
+  return musique.play()
+    .then(() => { indice.hidden = true; })
+    .catch(montrerIndice); // musique bloquée par le navigateur, ou fichier introuvable
+}
+
+// Le défilement et la musique suivent le même état (lecture ou pause)
+function majPause() {
+  btnPause.textContent = enPause ? "Lecture" : "Pause";
+  if (enPause) musique.pause();
+  else jouerMusique();
+}
+
+// Si la musique a été bloquée, le premier clic, toucher ou touche l'active
+function auPremierGeste() {
+  if (!enPause && musique.paused) jouerMusique();
+}
+["pointerdown", "keydown", "touchstart"].forEach(ev => addEventListener(ev, auPremierGeste));
+
+btnPause.onclick = () => { enPause = !enPause; majPause(); };
+btnSon.onclick = () => {
+  musique.muted = !musique.muted;
+  btnSon.textContent = musique.muted ? "Remettre le son" : "Couper le son";
+};
+document.getElementById("btn-lent").onclick = () => { vitesse = Math.max(15, vitesse - 15); };
+document.getElementById("btn-vite").onclick = () => { vitesse = Math.min(150, vitesse + 15); };
+addEventListener("keydown", e => {
+  if (e.code !== "Space" || e.target.closest("button")) return;
+  e.preventDefault();
+  btnPause.click();
+});
+majPause();
+
+/* ---------- Étoiles ---------- */
+const canvas = document.getElementById("etoiles"), ctx = canvas.getContext("2d");
+let etoiles = [], W = 0, Hc = 0;
+function initEtoiles() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; Hc = innerHeight;
+  canvas.width = W * dpr; canvas.height = Hc * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.floor(W * Hc / 4500);
+  etoiles = Array.from({ length: n }, () => {
+    const r = Math.random() * 1.3 + .3;
+    return { x: Math.random() * W, y: Math.random() * Hc, r, v: r * 4, t: Math.random() * 6.28, f: Math.random() * 2 + .5 };
+  });
+}
+initEtoiles();
+addEventListener("resize", initEtoiles);
+
+/* ---------- Boucle d'animation ---------- */
+let dernier = performance.now();
+function boucle(now) {
+  requestAnimationFrame(boucle);
+  const dt = Math.min((now - dernier) / 1000, .1);
+  dernier = now;
+
+  if (!enPause) {
+    y -= vitesse * dt;
+    if (y <= H1) y += H1;
+  }
+  roll.style.transform = "translateY(" + y + "px)";
+
+  ctx.clearRect(0, 0, W, Hc);
+  for (const s of etoiles) {
+    if (!reduit) { s.x -= s.v * dt; if (s.x < 0) s.x += W; s.t += s.f * dt; }
+    ctx.globalAlpha = .55 + .45 * Math.sin(s.t);
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+requestAnimationFrame(boucle);
+</script>
+</body>
+</html>
