@@ -55,6 +55,38 @@
       font-size: 0.85rem;
     }
 
+    #btn-secret {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+    }
+
+    #vue-principale {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    #vue-secret {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      max-width: 90vw;
+    }
+
+    #image-secret {
+      max-width: 100%;
+      max-height: 75vh;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
     #texte {
       font-size: 1.45rem;
       font-weight: normal;
@@ -103,7 +135,7 @@
       align-items: flex-end;
       gap: 6px;
       background-color: var(--bg);
-      max-width: calc(100vw - 32px);
+      max-width: calc(100vw - 80px);
     }
 
     #nouvelle-phrase {
@@ -142,7 +174,7 @@
 
     @media (max-width: 480px) {
       #nouvelle-phrase {
-        width: 165px;
+        width: 145px;
       }
     }
   </style>
@@ -151,25 +183,34 @@
 
   <button id="btn-theme" type="button">Dark mode</button>
 
-  <p id="texte">hey yo respect!</p>
-  <div id="actions">
-    <button id="btn-back" type="button" disabled>Back</button>
-    <button id="btn-generer" type="button">Générer</button>
-    <button id="btn-like" type="button">Like (0)</button>
+  <div id="vue-principale">
+    <p id="texte">hey yo respect!</p>
+    <div id="actions">
+      <button id="btn-back" type="button" disabled>Back</button>
+      <button id="btn-generer" type="button">Générer</button>
+      <button id="btn-like" type="button">Like (0)</button>
+    </div>
+
+    <p id="statut-ajout"></p>
+    <button id="btn-secret" type="button">?</button>
+
+    <form id="ajout-container">
+      <textarea
+        id="nouvelle-phrase"
+        rows="1"
+        placeholder="Ajouter une phrase..."
+        maxlength="150"
+        autocomplete="off"
+        enterkeyhint="enter"
+      ></textarea>
+      <button id="btn-ajouter" type="submit">Ajouter</button>
+    </form>
   </div>
 
-  <p id="statut-ajout"></p>
-  <form id="ajout-container">
-    <textarea
-      id="nouvelle-phrase"
-      rows="1"
-      placeholder="Ajouter une phrase..."
-      maxlength="150"
-      autocomplete="off"
-      enterkeyhint="enter"
-    ></textarea>
-    <button id="btn-ajouter" type="submit">Ajouter</button>
-  </form>
+  <div id="vue-secret">
+    <img id="image-secret" src="secret.jpeg" alt="?">
+    <button id="btn-retour-menu" type="button">Retourner au menu principal</button>
+  </div>
 
   <script>
     const btnTheme = document.getElementById("btn-theme");
@@ -187,6 +228,39 @@
       localStorage.setItem("heyyorespect_theme", nouveauModeSombre ? "dark" : "light");
       appliquerTheme(nouveauModeSombre);
     });
+
+    // Gestion de la vue "?" (heyyorespect.ca/?)
+    const vuePrincipale = document.getElementById("vue-principale");
+    const vueSecret = document.getElementById("vue-secret");
+    const btnSecret = document.getElementById("btn-secret");
+    const btnRetourMenu = document.getElementById("btn-retour-menu");
+
+    function afficherVue(modeSecret, pousserHistorique = true) {
+      if (modeSecret) {
+        vuePrincipale.style.display = "none";
+        vueSecret.style.display = "flex";
+        if (pousserHistorique && window.location.search !== "?") {
+          history.pushState({ secret: true }, "", "/?");
+        }
+      } else {
+        vueSecret.style.display = "none";
+        vuePrincipale.style.display = "flex";
+        if (pousserHistorique && window.location.search === "?") {
+          history.pushState({ secret: false }, "", "/");
+        }
+      }
+    }
+
+    btnSecret.addEventListener("click", () => afficherVue(true, true));
+    btnRetourMenu.addEventListener("click", () => afficherVue(false, true));
+    window.addEventListener("popstate", () => {
+      afficherVue(window.location.search === "?", false);
+    });
+
+    // Si quelqu'un arrive directement sur heyyorespect.ca/?
+    if (window.location.search === "?") {
+      afficherVue(true, false);
+    }
   </script>
 
   <script type="module">
@@ -289,7 +363,6 @@
     const likesMap = new Map();
     const mesLikes = new Set(JSON.parse(localStorage.getItem("heyyorespect_likes") || "[]"));
 
-    // Mémoire des phrases déjà vues + historique d'un cran pour "Back"
     const vues = new Set(JSON.parse(localStorage.getItem("heyyorespect_vues") || "[]"));
     let dernierePhrase = null;
     let phrasePrecedente = null;
@@ -315,7 +388,6 @@
       if (liste.length === 0) return null;
       if (liste.length === 1) return liste[0];
 
-      // Si presque toute la banque a déjà été vue, on reset doucement en gardant la phrase actuelle
       if (vues.size >= liste.length - 1) {
         vues.clear();
         vues.add(phraseActuelle);
@@ -348,8 +420,8 @@
 
     function ajusterTailleChamp() {
       const estMobile = window.innerWidth <= 480;
-      const largeurBase = estMobile ? 165 : 200;
-      const largeurMax = Math.min(420, window.innerWidth - 110);
+      const largeurBase = estMobile ? 145 : 200;
+      const largeurMax = Math.min(420, window.innerWidth - 150);
 
       inputPhrase.style.width = largeurBase + "px";
       inputPhrase.style.height = "auto";
