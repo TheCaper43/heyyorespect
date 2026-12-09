@@ -79,12 +79,6 @@
       display: none;
     }
 
-    #consigne {
-      font-size: 0.95rem;
-      color: var(--muted);
-      margin-bottom: 1.2rem;
-    }
-
     #duel {
       display: flex;
       flex-direction: column;
@@ -314,7 +308,6 @@
     </div>
 
     <div id="mode-versus" hidden>
-      <p id="consigne">Clique sur ta préférée</p>
       <div id="duel">
         <button id="choix-a" class="choix" type="button"></button>
         <span id="vs">VS</span>
@@ -783,7 +776,6 @@
     const finVersus = document.getElementById("fin-versus");
     const gagnanteEl = document.getElementById("gagnante");
     const btnRecommencer = document.getElementById("btn-recommencer");
-    const consigneEl = document.getElementById("consigne");
 
     let versusActif = false;
     let dejaMontrees = new Set();
@@ -801,7 +793,6 @@
       choixA.textContent = paire[0];
       choixB.textContent = paire[1];
       duelEl.hidden = false;
-      consigneEl.hidden = false;
       finVersus.hidden = true;
     }
 
@@ -818,7 +809,6 @@
       if (nouvelle === null) {
         gagnanteEl.textContent = gagnante;
         duelEl.hidden = true;
-        consigneEl.hidden = true;
         finVersus.hidden = false;
         return;
       }
