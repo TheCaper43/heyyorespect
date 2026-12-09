@@ -62,6 +62,37 @@
       font-size: 0.85rem;
     }
 
+    /* Menu déroulant Games (en haut à gauche) */
+    #menu-games {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      text-align: left;
+    }
+
+    #liste-games {
+      display: flex;
+      flex-direction: column;
+      margin-top: 4px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    #liste-games[hidden] {
+      display: none;
+    }
+
+    #liste-games a {
+      color: var(--fg);
+      text-decoration: none;
+      padding: 5px 14px;
+      font-size: 0.95rem;
+    }
+
+    #liste-games a:hover {
+      background-color: var(--hover);
+    }
+
     #btn-secret {
       position: fixed;
       bottom: 16px;
@@ -188,8 +219,15 @@
 </head>
 <body>
 
+  <div id="menu-games">
+    <button id="btn-games" type="button" aria-expanded="false">Games</button>
+    <div id="liste-games" hidden>
+      <a href="/games/">Shoot Em Up</a>
+      <a href="/musee.html">Musée</a>
+    </div>
+  </div>
+
   <div id="top-bar">
-    <button id="btn-games" type="button" onclick="window.location.href='/games'">Games</button>
     <button id="btn-theme" type="button">Dark mode</button>
   </div>
 
@@ -237,6 +275,21 @@
       const nouveauModeSombre = !document.body.classList.contains("dark");
       localStorage.setItem("heyyorespect_theme", nouveauModeSombre ? "dark" : "light");
       appliquerTheme(nouveauModeSombre);
+    });
+
+    // Menu déroulant Games
+    const btnGames = document.getElementById("btn-games");
+    const listeGames = document.getElementById("liste-games");
+
+    btnGames.addEventListener("click", (e) => {
+      e.stopPropagation();
+      listeGames.hidden = !listeGames.hidden;
+      btnGames.setAttribute("aria-expanded", String(!listeGames.hidden));
+    });
+
+    document.addEventListener("click", () => {
+      listeGames.hidden = true;
+      btnGames.setAttribute("aria-expanded", "false");
     });
 
     // Dépôt d'images chargé automatiquement depuis le dossier "easter-eggs" sur GitHub
