@@ -57,9 +57,79 @@
     }
 
     #btn-games,
+    #btn-mode,
     #btn-theme {
       padding: 4px 10px;
       font-size: 0.85rem;
+    }
+
+    /* Modes : normal et versus */
+    #mode-normal,
+    #mode-versus,
+    #fin-versus {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #mode-normal[hidden],
+    #mode-versus[hidden],
+    #fin-versus[hidden],
+    #duel[hidden] {
+      display: none;
+    }
+
+    #consigne {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+
+    #duel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .choix {
+      width: min(90vw, 420px);
+      min-height: 110px;
+      padding: 18px 16px;
+      font-size: 1.35rem;
+      line-height: 1.4;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    #vs {
+      font-size: 1.6rem;
+    }
+
+    #fin-titre {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    #gagnante {
+      font-size: 1.45rem;
+      line-height: 1.4;
+      max-width: 600px;
+      white-space: pre-line;
+      margin-bottom: 1.4rem;
+    }
+
+    @media (min-width: 900px) {
+      #duel {
+        flex-direction: row;
+        gap: 28px;
+      }
+
+      .choix {
+        width: 380px;
+      }
     }
 
     /* Menu déroulant Games (en haut à gauche) */
@@ -229,15 +299,32 @@
   </div>
 
   <div id="top-bar">
+    <button id="btn-mode" type="button">Versus mode</button>
     <button id="btn-theme" type="button">Dark mode</button>
   </div>
 
   <div id="vue-principale">
-    <p id="texte">hey yo respect!</p>
-    <div id="actions">
-      <button id="btn-back" type="button" disabled>Back</button>
-      <button id="btn-generer" type="button">Générer</button>
-      <button id="btn-like" type="button">Like (0)</button>
+    <div id="mode-normal">
+      <p id="texte">hey yo respect!</p>
+      <div id="actions">
+        <button id="btn-back" type="button" disabled>Back</button>
+        <button id="btn-generer" type="button">Générer</button>
+        <button id="btn-like" type="button">Like (0)</button>
+      </div>
+    </div>
+
+    <div id="mode-versus" hidden>
+      <p id="consigne">Clique sur ta préférée</p>
+      <div id="duel">
+        <button id="choix-a" class="choix" type="button"></button>
+        <span id="vs">VS</span>
+        <button id="choix-b" class="choix" type="button"></button>
+      </div>
+      <div id="fin-versus" hidden>
+        <p id="fin-titre">Plus aucune phrase à comparer. La grande gagnante :</p>
+        <p id="gagnante"></p>
+        <button id="btn-recommencer" type="button">Recommencer</button>
+      </div>
     </div>
 
     <p id="statut-ajout"></p>
@@ -682,6 +769,74 @@
       } finally {
         btnAjouter.disabled = false;
       }
+    });
+
+    /* ---------- Versus mode ----------
+       Deux phrases face à face. La phrase choisie reste, l'autre est remplacée
+       par une phrase jamais vue dans cette partie : aucune ne revient. */
+    const modeNormal = document.getElementById("mode-normal");
+    const modeVersus = document.getElementById("mode-versus");
+    const btnMode = document.getElementById("btn-mode");
+    const duelEl = document.getElementById("duel");
+    const choixA = document.getElementById("choix-a");
+    const choixB = document.getElementById("choix-b");
+    const finVersus = document.getElementById("fin-versus");
+    const gagnanteEl = document.getElementById("gagnante");
+    const btnRecommencer = document.getElementById("btn-recommencer");
+    const consigneEl = document.getElementById("consigne");
+
+    let versusActif = false;
+    let dejaMontrees = new Set();
+    let paire = [null, null];
+
+    function tirerNouvelle() {
+      const dispo = banque.filter((p) => !dejaMontrees.has(p));
+      if (dispo.length === 0) return null;
+      const choisie = dispo[Math.floor(Math.random() * dispo.length)];
+      dejaMontrees.add(choisie);
+      return choisie;
+    }
+
+    function afficherDuel() {
+      choixA.textContent = paire[0];
+      choixB.textContent = paire[1];
+      duelEl.hidden = false;
+      consigneEl.hidden = false;
+      finVersus.hidden = true;
+    }
+
+    function demarrerVersus() {
+      dejaMontrees = new Set();
+      paire = [tirerNouvelle(), tirerNouvelle()];
+      afficherDuel();
+    }
+
+    function choisir(index) {
+      const gagnante = paire[index];
+      const nouvelle = tirerNouvelle();
+
+      if (nouvelle === null) {
+        gagnanteEl.textContent = gagnante;
+        duelEl.hidden = true;
+        consigneEl.hidden = true;
+        finVersus.hidden = false;
+        return;
+      }
+
+      paire[1 - index] = nouvelle;
+      afficherDuel();
+    }
+
+    choixA.addEventListener("click", () => choisir(0));
+    choixB.addEventListener("click", () => choisir(1));
+    btnRecommencer.addEventListener("click", demarrerVersus);
+
+    btnMode.addEventListener("click", () => {
+      versusActif = !versusActif;
+      modeNormal.hidden = versusActif;
+      modeVersus.hidden = !versusActif;
+      btnMode.textContent = versusActif ? "Mode normal" : "Versus mode";
+      if (versusActif) demarrerVersus();
     });
   </script>
 
