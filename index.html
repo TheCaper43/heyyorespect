@@ -47,10 +47,17 @@
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    #btn-theme {
+    #top-bar {
       position: fixed;
       top: 16px;
       right: 16px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    #btn-games,
+    #btn-theme {
       padding: 4px 10px;
       font-size: 0.85rem;
     }
@@ -101,7 +108,6 @@
       gap: 8px;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
     }
 
     button {
@@ -182,7 +188,10 @@
 </head>
 <body>
 
-  <button id="btn-theme" type="button">Dark mode</button>
+  <div id="top-bar">
+    <button id="btn-games" type="button" onclick="window.location.href='/games'">Games</button>
+    <button id="btn-theme" type="button">Dark mode</button>
+  </div>
 
   <div id="vue-principale">
     <p id="texte">hey yo respect!</p>
@@ -190,7 +199,6 @@
       <button id="btn-back" type="button" disabled>Back</button>
       <button id="btn-generer" type="button">Générer</button>
       <button id="btn-like" type="button">Like (0)</button>
-      <button id="btn-games" type="button" onclick="window.location.href='/games'">Games</button>
     </div>
 
     <p id="statut-ajout"></p>
