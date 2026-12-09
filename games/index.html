@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -162,7 +161,7 @@
     <canvas id="canvas" width="400" height="520"></canvas>
     <div id="overlay">
       <h1 id="overlay-title">hey yo respect!</h1>
-      <p id="overlay-msg">Détruis les cibles avant qu'elles descendent.</p>
+      <p id="overlay-msg">Détruis les mots avant qu'ils atteignent le bas.</p>
       <button id="btn-start" type="button">Jouer</button>
     </div>
   </div>
@@ -271,14 +270,14 @@
       "45"
     ];
 
-    function filtrerMotsCourts(liste) {
-      const courts = liste
+    function filtrerMotsBanque(liste) {
+      const valides = liste
         .map((p) => p.trim())
-        .filter((p) => p.length > 0 && p.length <= 16 && p.split(/\s+/).length <= 2);
-      return courts.length >= 4 ? courts : banqueDeBase.filter((p) => p.length <= 16);
+        .filter((p) => p.length > 0 && p.length <= 15 && p.split(/\s+/).length <= 2);
+      return valides.length >= 4 ? valides : banqueDeBase.filter((p) => p.length <= 15);
     }
 
-    let ciblesTexte = filtrerMotsCourts(banqueDeBase);
+    let ciblesTexte = filtrerMotsBanque(banqueDeBase);
 
     async function chargerMotsBanque() {
       try {
@@ -290,10 +289,9 @@
             extras.push(data.texte.trim());
           }
         });
-        const fusion = [...new Set([...banqueDeBase, ...extras])];
-        ciblesTexte = filtrerMotsCourts(fusion);
+        ciblesTexte = filtrerMotsBanque([...new Set([...banqueDeBase, ...extras])]);
       } catch (err) {
-        // Garde la sélection locale
+        // Garde la banque locale
       }
     }
 
@@ -319,7 +317,7 @@
     let vies = 3;
     let vague = 1;
     let dernierTir = 0;
-    let horloge = 0;
+    let dernierPas = 0;
 
     const vaisseau = {
       x: canvas.width / 2,
@@ -332,7 +330,9 @@
     let tirs = [];
     let ennemis = [];
     let dirEnnemis = 1;
-    let vitesseEnnemis = 0.55;
+    let pasHorizontal = 10;
+    let pasVertical = 14;
+    let intervallePasMs = 520;
 
     const input = { left: false, right: false, fire: false };
 
@@ -344,19 +344,18 @@
       return estSombre() ? "#f2f2f2" : "#000000";
     }
 
-    // Code de couleur graduel selon les PV restants (ratio 0 -> 1)
     function couleurDegats(ennemi) {
       if (ennemi.flash > 0) {
         return estSombre() ? "#ffffff" : "#111111";
       }
       const ratio = ennemi.hp / ennemi.maxHp;
       if (ratio > 0.66) {
-        return estSombre() ? "#f2f2f2" : "#000000"; // Intact
+        return estSombre() ? "#f2f2f2" : "#000000";
       }
       if (ratio > 0.33) {
-        return estSombre() ? "#f59e0b" : "#b45309"; // Dégâts modérés (ambre)
+        return estSombre() ? "#f59e0b" : "#b45309";
       }
-      return estSombre() ? "#ef4444" : "#b91c1c"; // Dégâts critiques (rouge)
+      return estSombre() ? "#ef4444" : "#b91c1c";
     }
 
     function majHud() {
@@ -368,48 +367,46 @@
     function creerVague() {
       ennemis = [];
       const cols = 4;
-      const rows = Math.min(4, 2 + Math.floor(vague / 2));
+      const rows = Math.min(4, 2 + Math.floor((vague - 1) / 2));
       const espX = 84;
-      const espY = 40;
+      const espY = 38;
       const departX = 52;
-      const departY = 48;
-      const pvCible = Math.min(5, 1 + Math.floor((vague + 1) / 2));
+      const departY = 44;
+      const pvCible = Math.min(4, 1 + Math.floor((vague - 1) / 2));
 
       ctx.font = '15px "Times New Roman", Times, serif';
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const idx = (r * cols + c + vague - 1) % ciblesTexte.length;
+          const idx = (r * cols + c + (vague - 1) * 3) % ciblesTexte.length;
           const label = ciblesTexte[idx];
           const largeurTexte = ctx.measureText(label).width;
-          const w = Math.max(54, Math.min(110, Math.ceil(largeurTexte) + 16));
-          const baseX = departX + c * espX;
+          const w = Math.max(52, Math.min(106, Math.ceil(largeurTexte) + 14));
 
           ennemis.push({
-            x: baseX,
-            baseX,
+            x: departX + c * espX,
             y: departY + r * espY,
             w,
             h: 24,
             label,
             hp: pvCible,
             maxHp: pvCible,
-            flash: 0,
-            phase: r * 0.7 + c * 0.55,
-            amplitude: 10 + (vague % 3) * 4
+            flash: 0
           });
         }
       }
 
       dirEnnemis = 1;
-      vitesseEnnemis = 0.55 + vague * 0.18;
+      pasHorizontal = 10;
+      pasVertical = 14;
+      intervallePasMs = Math.max(240, 540 - (vague - 1) * 35);
+      dernierPas = performance.now();
     }
 
     function demarrerPartie() {
       score = 0;
       vies = 3;
       vague = 1;
-      horloge = 0;
       tirs = [];
       vaisseau.x = canvas.width / 2;
       majHud();
@@ -423,193 +420,4 @@
       overlayTitle.textContent = "Terminé.";
       overlayMsg.textContent = `Score final : ${score} (Vague ${vague})`;
       btnStart.textContent = "Rejouer";
-      overlay.style.display = "flex";
-    }
-
-    function tirer() {
-      const maintenant = performance.now();
-      if (maintenant - dernierTir < 240) return;
-      dernierTir = maintenant;
-      tirs.push({
-        x: vaisseau.x,
-        y: vaisseau.y - 14,
-        vitesse: 7.5
-      });
-    }
-
-    function lierBouton(btn, prop) {
-      const activer = (e) => {
-        e.preventDefault();
-        input[prop] = true;
-        btn.classList.add("pressed");
-        if (prop === "fire" && enCours) tirer();
-      };
-      const desactiver = (e) => {
-        e.preventDefault();
-        input[prop] = false;
-        btn.classList.remove("pressed");
-      };
-
-      btn.addEventListener("touchstart", activer, { passive: false });
-      btn.addEventListener("touchend", desactiver, { passive: false });
-      btn.addEventListener("touchcancel", desactiver, { passive: false });
-      btn.addEventListener("mousedown", activer);
-      btn.addEventListener("mouseup", desactiver);
-      btn.addEventListener("mouseleave", desactiver);
-    }
-
-    lierBouton(btnLeft, "left");
-    lierBouton(btnRight, "right");
-    lierBouton(btnFire, "fire");
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a") input.left = true;
-      if (e.key === "ArrowRight" || e.key === "d") input.right = true;
-      if (e.key === " " || e.key === "ArrowUp") {
-        e.preventDefault();
-        input.fire = true;
-        if (enCours) tirer();
-      }
-    });
-
-    window.addEventListener("keyup", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a") input.left = false;
-      if (e.key === "ArrowRight" || e.key === "d") input.right = false;
-      if (e.key === " " || e.key === "ArrowUp") input.fire = false;
-    });
-
-    btnStart.addEventListener("click", demarrerPartie);
-
-    function update() {
-      if (!enCours) return;
-
-      horloge += 0.035;
-
-      if (input.left) vaisseau.x -= vaisseau.vitesse;
-      if (input.right) vaisseau.x += vaisseau.vitesse;
-      if (input.fire) tirer();
-
-      const demiW = vaisseau.w / 2 + 8;
-      if (vaisseau.x < demiW) vaisseau.x = demiW;
-      if (vaisseau.x > canvas.width - demiW) vaisseau.x = canvas.width - demiW;
-
-      for (let i = tirs.length - 1; i >= 0; i--) {
-        tirs[i].y -= tirs[i].vitesse;
-        if (tirs[i].y < -10) {
-          tirs.splice(i, 1);
-        }
-      }
-
-      // Déplacement graduel de gauche à droite + dérive de formation
-      let toucherBord = false;
-      for (const e of ennemis) {
-        if (e.flash > 0) e.flash -= 1;
-        e.baseX += dirEnnemis * vitesseEnnemis;
-        const onde = Math.sin(horloge + e.phase) * e.amplitude;
-        e.x = e.baseX + onde;
-
-        if (e.x + e.w / 2 >= canvas.width - 8 || e.x - e.w / 2 <= 8) {
-          toucherBord = true;
-        }
-      }
-
-      if (toucherBord) {
-        dirEnnemis *= -1;
-        for (const e of ennemis) {
-          e.baseX += dirEnnemis * vitesseEnnemis * 2;
-          e.y += 16;
-        }
-      }
-
-      // Collisions tir -> cible (dégâts graduels)
-      for (let i = tirs.length - 1; i >= 0; i--) {
-        const t = tirs[i];
-        let touche = false;
-
-        for (let j = ennemis.length - 1; j >= 0; j--) {
-          const e = ennemis[j];
-          if (
-            t.x >= e.x - e.w / 2 &&
-            t.x <= e.x + e.w / 2 &&
-            t.y >= e.y - e.h / 2 &&
-            t.y <= e.y + e.h / 2
-          ) {
-            e.hp -= 1;
-            e.flash = 4;
-            touche = true;
-            score += 5;
-
-            if (e.hp <= 0) {
-              ennemis.splice(j, 1);
-              score += 10;
-            }
-            majHud();
-            break;
-          }
-        }
-
-        if (touche) {
-          tirs.splice(i, 1);
-        }
-      }
-
-      for (const e of ennemis) {
-        if (e.y + e.h / 2 >= vaisseau.y - 10) {
-          vies -= 1;
-          majHud();
-          if (vies <= 0) {
-            finPartie();
-            return;
-          } else {
-            creerVague();
-            return;
-          }
-        }
-      }
-
-      if (ennemis.length === 0) {
-        vague += 1;
-        majHud();
-        creerVague();
-      }
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const fg = couleurTexte();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      // Vaisseau
-      ctx.fillStyle = fg;
-      ctx.strokeStyle = fg;
-      ctx.font = 'bold 24px "Times New Roman", Times, serif';
-      ctx.fillText("/▲\\", vaisseau.x, vaisseau.y);
-
-      // Tirs
-      ctx.font = '18px "Times New Roman", Times, serif';
-      for (const t of tirs) {
-        ctx.fillText("|", t.x, t.y);
-      }
-
-      // Cibles avec code de couleur selon les dégâts
-      ctx.font = '15px "Times New Roman", Times, serif';
-      for (const e of ennemis) {
-        const col = couleurDegats(e);
-        ctx.strokeStyle = col;
-        ctx.fillStyle = col;
-        ctx.strokeRect(e.x - e.w / 2, e.y - e.h / 2, e.w, e.h);
-        ctx.fillText(e.label, e.x, e.y + 1);
-      }
-    }
-
-    function boucle() {
-      update();
-      draw();
-      requestAnimationFrame(boucle);
-    }
-
-    boucle();
-  </script>
-</body>
-</html>
+      overlay.style.display
