@@ -12,7 +12,7 @@ import {
   collection, getDocs, query, where, orderBy, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const VERSION = 1;
+const VERSION = 2;
 const CLE_CACHE = "heyyorespect_cache_phrases";
 const VERIF_MS = 10 * 60 * 1000;               // 10 minutes
 const RELECTURE_COMPLETE_MS = 3 * 24 * 3600 * 1000; // 3 jours
