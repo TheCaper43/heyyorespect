@@ -14,6 +14,9 @@
       --border-disabled: #888888;
       --hover: #f4f4f4;
       --active: #e6e6e6;
+      --teinte: #e8f0ff;
+      --teinte-hover: #d9e6ff;
+      --teinte-active: #c9dbff;
     }
 
     body.dark {
@@ -25,6 +28,9 @@
       --border-disabled: #555555;
       --hover: #1c1c1c;
       --active: #2a2a2a;
+      --teinte: #14213a;
+      --teinte-hover: #1a2a4a;
+      --teinte-active: #213459;
     }
 
     * {
@@ -189,25 +195,106 @@
       display: block;
     }
 
+    /* Hauteur minimale : les boutons restent en place quand la phrase change de longueur */
     #texte {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 9rem;
       font-size: 1.45rem;
       font-weight: normal;
-      margin-bottom: 1.4rem;
+      margin-bottom: 1.2rem;
       max-width: 600px;
       line-height: 1.4;
       white-space: pre-line;
     }
 
-    #actions,
-    #actions-creatifs {
+    /* Bloc de boutons : Combiner, Random et Générer ont exactement les mêmes bords gauche et droit.
+       Le bloc est centré ; le cœur se place à droite, hors du bloc. */
+    #bloc-boutons {
       display: flex;
-      gap: 8px;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      width: 14rem;
     }
 
-    #actions-creatifs {
-      margin-top: 8px;
+    #ligne-combiner {
+      position: relative;
+    }
+
+    #ligne-combiner #btn-like {
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      margin-left: 12px;
+    }
+
+    #actions-secondaires {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    #actions-secondaires button {
+      width: 100%;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    /* Combiner : le bouton principal, avec une discrète teinte bleue */
+    #btn-combiner {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1.2rem;
+      background-color: var(--teinte);
+    }
+
+    #btn-combiner:hover:not(:disabled) {
+      background-color: var(--teinte-hover);
+    }
+
+    #btn-combiner:active:not(:disabled) {
+      background-color: var(--teinte-active);
+    }
+
+    /* Cœur : vide, puis plein une fois aimé */
+    #btn-like {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border: none;
+      background-color: transparent;
+      font-size: 1.1rem;
+    }
+
+    #btn-like svg {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linejoin: round;
+      transition: fill 0.15s ease, transform 0.15s ease;
+    }
+
+    #btn-like:hover:not(:disabled) {
+      background-color: transparent;
+    }
+
+    #btn-like:hover:not(:disabled) svg {
+      transform: scale(1.1);
+    }
+
+    #btn-like.aime svg {
+      fill: currentColor;
+    }
+
+    #btn-like:disabled {
+      color: var(--fg);
+      cursor: default;
     }
 
     button {
@@ -279,9 +366,32 @@
       color: var(--fg);
     }
 
+    /* Sur cellulaire : la zone d'ajout prend toute la place entre le "?" et le bord droit */
     @media (max-width: 480px) {
+      #ajout-container {
+        left: 60px;
+        max-width: none;
+      }
+
       #nouvelle-phrase {
-        width: 145px;
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+      }
+    }
+
+    /* Très petits écrans : bloc de boutons un peu plus étroit pour que le cœur reste visible */
+    @media (max-width: 340px) {
+      #bloc-boutons {
+        width: 11.5rem;
+      }
+
+      #ligne-combiner #btn-like {
+        margin-left: 8px;
+      }
+
+      #nouvelle-phrase {
+        font-size: 0.85rem;
       }
     }
   </style>
@@ -305,14 +415,20 @@
   <div id="vue-principale">
     <div id="mode-normal">
       <p id="texte">hey yo respect!</p>
-      <div id="actions">
-        <button id="btn-back" type="button" disabled>Back</button>
-        <button id="btn-generer" type="button">Générer</button>
-        <button id="btn-like" type="button">Like (0)</button>
-      </div>
-      <div id="actions-creatifs">
-        <button id="btn-combiner" type="button">Combiner</button>
-        <button id="btn-melanger" type="button">Mélanger</button>
+      <div id="bloc-boutons">
+        <div id="ligne-combiner">
+          <button id="btn-combiner" type="button">Combiner</button>
+          <button id="btn-like" type="button" aria-label="Aimer cette phrase" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span id="nb-likes">0</span>
+          </button>
+        </div>
+        <div id="actions-secondaires">
+          <button id="btn-melanger" type="button">Random</button>
+          <button id="btn-generer" type="button">Générer</button>
+        </div>
       </div>
     </div>
 
@@ -457,6 +573,36 @@
         afficherVue(true, false);
       }
     });
+
+    // La boîte "Ajouter une phrase" grandit à chaque nouvelle ligne.
+    // Elle est ici (et non dans le script Firebase) pour fonctionner même si Firebase est lent ou bloqué.
+    const champPhrase = document.getElementById("nouvelle-phrase");
+
+    function ajusterTailleChamp() {
+      const estMobile = window.innerWidth <= 480;
+      const largeurBase = estMobile ? 145 : 200;
+      const largeurMax = Math.min(420, window.innerWidth - 150);
+
+      champPhrase.style.height = "auto";
+
+      if (estMobile) {
+        // Sur cellulaire, la largeur est gérée par le CSS (toute la place disponible)
+        champPhrase.style.width = "";
+      } else {
+        champPhrase.style.width = largeurBase + "px";
+        const longueur = champPhrase.value.length;
+        if (longueur > 22) {
+          const extra = Math.min(largeurMax - largeurBase, (longueur - 22) * 5);
+          champPhrase.style.width = (largeurBase + extra) + "px";
+        }
+      }
+
+      const nouvelleHauteur = Math.min(160, Math.max(29, champPhrase.scrollHeight));
+      champPhrase.style.height = nouvelleHauteur + "px";
+    }
+
+    champPhrase.addEventListener("input", ajusterTailleChamp);
+    window.addEventListener("resize", ajusterTailleChamp);
   </script>
 
   <script type="module">
@@ -560,25 +706,23 @@
     const likesDejaDemandes = new Set(); // phrases dont on a déjà lu le nombre de likes
     const mesLikes = new Set(JSON.parse(localStorage.getItem("heyyorespect_likes") || "[]"));
 
-    const vues = new Set(JSON.parse(localStorage.getItem("heyyorespect_vues") || "[]"));
-    let dernierePhrase = null;
-    let phrasePrecedente = null;
+    // Cœurs sur des phrases créées (Combiner, Random) : seulement pour la session, jamais enregistrés
+    const likesLocaux = new Set();
 
     const texteEl = document.getElementById("texte");
-    const btnBack = document.getElementById("btn-back");
-    const btnEl = document.getElementById("btn-generer");
     const btnLike = document.getElementById("btn-like");
+    const nbLikesEl = document.getElementById("nb-likes");
     const formAjout = document.getElementById("ajout-container");
     const inputPhrase = document.getElementById("nouvelle-phrase");
     const btnAjouter = document.getElementById("btn-ajouter");
     const statutEl = document.getElementById("statut-ajout");
+    const btnGenerer = document.getElementById("btn-generer");
+
+    // Phrases déjà vues (pour que Générer favorise les nouvelles)
+    const vues = new Set(JSON.parse(localStorage.getItem("heyyorespect_vues") || "[]"));
 
     function sauvegarderVues() {
       localStorage.setItem("heyyorespect_vues", JSON.stringify([...vues]));
-    }
-
-    function majBoutonBack() {
-      btnBack.disabled = !phrasePrecedente || phrasePrecedente === texteEl.textContent;
     }
 
     function choisirPhrasePonderee(liste, phraseActuelle) {
@@ -615,26 +759,7 @@
       return candidats[candidats.length - 1].phrase;
     }
 
-    function ajusterTailleChamp() {
-      const estMobile = window.innerWidth <= 480;
-      const largeurBase = estMobile ? 145 : 200;
-      const largeurMax = Math.min(420, window.innerWidth - 150);
-
-      inputPhrase.style.width = largeurBase + "px";
-      inputPhrase.style.height = "auto";
-
-      const longueur = inputPhrase.value.length;
-      if (longueur > 22) {
-        const extra = Math.min(largeurMax - largeurBase, (longueur - 22) * 5);
-        inputPhrase.style.width = (largeurBase + extra) + "px";
-      }
-
-      const nouvelleHauteur = Math.min(160, Math.max(29, inputPhrase.scrollHeight));
-      inputPhrase.style.height = nouvelleHauteur + "px";
-    }
-
-    inputPhrase.addEventListener("input", ajusterTailleChamp);
-    window.addEventListener("resize", ajusterTailleChamp);
+    // ajusterTailleChamp() est définie plus haut, dans le premier script (sans Firebase)
 
     function getPhraseId(str) {
       let hash = 0;
@@ -648,14 +773,16 @@
     function majBoutonLike() {
       const phrase = texteEl.textContent;
       const id = getPhraseId(phrase);
-      const count = likesMap.get(id) || 0;
-      const dejaLike = mesLikes.has(id);
-
-      btnLike.textContent = dejaLike ? `Liké (${count})` : `Like (${count})`;
-
-      // Une phrase créée par Combiner ou Mélanger n'est pas dans la banque : pas de like
       const estDansLaBanque = banque.includes(phrase);
-      btnLike.disabled = dejaLike || !estDansLaBanque;
+
+      // Phrase de la banque : likes partagés (Firebase). Phrase créée par Combiner ou Random : cœur local.
+      const dejaLike = estDansLaBanque ? mesLikes.has(id) : likesLocaux.has(phrase);
+      const count = estDansLaBanque ? (likesMap.get(id) || 0) : (dejaLike ? 1 : 0);
+
+      nbLikesEl.textContent = count;
+      btnLike.classList.toggle("aime", dejaLike);
+      btnLike.setAttribute("aria-pressed", String(dejaLike));
+      btnLike.disabled = dejaLike;
 
       // On lit le nombre de likes seulement pour la phrase affichée, une seule fois par phrase
       if (estDansLaBanque && !likesDejaDemandes.has(id)) {
@@ -685,42 +812,28 @@
 
     chargerDonnees();
     majBoutonLike();
-    majBoutonBack();
 
-    btnBack.addEventListener("click", () => {
-      if (!phrasePrecedente) return;
-      texteEl.textContent = phrasePrecedente;
-      phrasePrecedente = null;
-      majBoutonBack();
-      majBoutonLike();
-    });
-
-    btnEl.addEventListener("click", () => {
+    // Générer : une seule phrase de la banque (les likes partagés fonctionnent ici)
+    btnGenerer.addEventListener("click", () => {
       if (banque.length <= 1) return;
 
-      const courant = texteEl.textContent;
-      const choisi = choisirPhrasePonderee(banque, courant);
+      const choisi = choisirPhrasePonderee(banque, texteEl.textContent);
       if (!choisi) return;
 
-      phrasePrecedente = courant;
-      dernierePhrase = choisi;
       vues.add(choisi);
       sauvegarderVues();
 
       texteEl.textContent = choisi;
-      majBoutonBack();
       majBoutonLike();
     });
 
-    /* ---------- Combiner et Mélanger ----------
+    /* ---------- Combiner et Random ----------
        Ces phrases sont créées sur le moment : elles ne sont jamais sauvegardées. */
     const btnCombiner = document.getElementById("btn-combiner");
     const btnMelanger = document.getElementById("btn-melanger");
 
     function afficherCreation(texte) {
-      phrasePrecedente = texteEl.textContent;
       texteEl.textContent = texte;
-      majBoutonBack();
       majBoutonLike();
     }
 
@@ -750,8 +863,15 @@
     btnLike.addEventListener("click", async () => {
       const phrase = texteEl.textContent;
       const id = getPhraseId(phrase);
+
+      // Phrase créée : le cœur se remplit, mais rien n'est envoyé à Firebase
+      if (!banque.includes(phrase)) {
+        likesLocaux.add(phrase);
+        majBoutonLike();
+        return;
+      }
+
       if (mesLikes.has(id)) return;
-      if (!banque.includes(phrase)) return;
 
       mesLikes.add(id);
       localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));
