@@ -612,6 +612,45 @@
 
     champPhrase.addEventListener("input", ajusterTailleChamp);
     window.addEventListener("resize", ajusterTailleChamp);
+
+    /* ---------- Statistiques : un événement Google Analytics pour chaque clic ----------
+       Les événements apparaissent dans Analytics : Rapports > Engagement > Événements
+       (et tout de suite dans Rapports > Temps réel). */
+    function suivre(nom, options) {
+      try { gtag("event", nom, options || {}); } catch (e) { /* Analytics bloqué : on ignore */ }
+    }
+
+    function suivreClic(id, nom) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", () => suivre(nom));
+    }
+
+    suivreClic("btn-combiner", "combiner");
+    suivreClic("btn-melanger", "random");
+    suivreClic("btn-generer", "generer");
+    suivreClic("btn-like", "like");
+    suivreClic("btn-games", "menu_games");
+    suivreClic("choix-a", "versus_choix");
+    suivreClic("choix-b", "versus_choix");
+    suivreClic("btn-secret", "secret");
+
+    // Ouverture ou fermeture du Versus mode (l'état lu ici est celui d'avant le changement)
+    document.getElementById("btn-mode").addEventListener("click", () => {
+      suivre(document.getElementById("mode-versus").hidden ? "versus_ouvert" : "versus_ferme");
+    });
+
+    // Mode sombre ou clair (lu après le changement)
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      suivre(document.body.classList.contains("dark") ? "mode_sombre" : "mode_clair");
+    });
+
+    // Quel jeu est ouvert depuis le menu Games
+    const NOMS_JEUX = { "/games/": "jeu_shoot_em_up", "/musee.html": "jeu_musee", "/intro.html": "jeu_star_wars" };
+    document.querySelectorAll("#liste-games a").forEach((lien) => {
+      lien.addEventListener("click", () => {
+        suivre(NOMS_JEUX[lien.getAttribute("href")] || "jeu_autre", { transport_type: "beacon" });
+      });
+    });
   </script>
 
   <script type="module">
@@ -931,6 +970,7 @@
         inputPhrase.value = "";
         ajusterTailleChamp();
         afficherStatut("Ajouté !");
+        suivre("phrase_ajoutee");
       } catch (err) {
         afficherStatut("Erreur d'envoi.");
       } finally {
