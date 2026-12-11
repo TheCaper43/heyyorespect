@@ -81,7 +81,8 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { chargerPhrasesVisiteurs } from "./phrases-cache.js";
 
 const banqueDeBase = [
   "hey yo respect!", "Courir sous les palmiers", "Un barbier", "Un barbier?", "J'arrive", "C'est facile",
@@ -113,12 +114,12 @@ try {
     messagingSenderId: "588742730120",
     appId: "1:588742730120:web:7c06b4af73573e89859a3d"
   }));
-  const snap = await Promise.race([
-    getDocs(collection(db, "phrases")),
+  // Les phrases viennent surtout du cache du navigateur (voir phrases-cache.js)
+  const deVisiteurs = await Promise.race([
+    chargerPhrasesVisiteurs(db),
     new Promise((_, rejeter) => setTimeout(rejeter, 3000))
   ]);
-  snap.forEach(d => { const t = d.data().texte; if (typeof t === "string" && t.trim()) phrases.push(t.trim()); });
-  phrases = [...new Set(phrases)];
+  phrases = [...new Set([...phrases, ...deVisiteurs])];
 } catch (e) { /* hors-ligne ou lent : on garde la banque de base */ }
 
 // Mélange une fois, pour que l'ordre change à chaque visite

@@ -198,11 +198,16 @@
       white-space: pre-line;
     }
 
-    #actions {
+    #actions,
+    #actions-creatifs {
       display: flex;
       gap: 8px;
       align-items: center;
       justify-content: center;
+    }
+
+    #actions-creatifs {
+      margin-top: 8px;
     }
 
     button {
@@ -304,6 +309,10 @@
         <button id="btn-back" type="button" disabled>Back</button>
         <button id="btn-generer" type="button">Générer</button>
         <button id="btn-like" type="button">Like (0)</button>
+      </div>
+      <div id="actions-creatifs">
+        <button id="btn-combiner" type="button">Combiner</button>
+        <button id="btn-melanger" type="button">Mélanger</button>
       </div>
     </div>
 
@@ -458,10 +467,11 @@
       doc,
       addDoc,
       setDoc,
-      getDocs,
+      getDoc,
       increment,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { chargerPhrasesVisiteurs } from "./phrases-cache.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCaEt0jXqxHYDntRM5wELKi3JBWOGW_hSw",
@@ -476,7 +486,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const phrasesRef = collection(db, "phrases");
-    const likesColRef = collection(db, "likes");
 
     const banqueDeBase = [
       "hey yo respect!",
@@ -548,6 +557,7 @@
 
     let banque = [...banqueDeBase];
     const likesMap = new Map();
+    const likesDejaDemandes = new Set(); // phrases dont on a déjà lu le nombre de likes
     const mesLikes = new Set(JSON.parse(localStorage.getItem("heyyorespect_likes") || "[]"));
 
     const vues = new Set(JSON.parse(localStorage.getItem("heyyorespect_vues") || "[]"));
@@ -642,32 +652,31 @@
       const dejaLike = mesLikes.has(id);
 
       btnLike.textContent = dejaLike ? `Liké (${count})` : `Like (${count})`;
-      btnLike.disabled = dejaLike;
+
+      // Une phrase créée par Combiner ou Mélanger n'est pas dans la banque : pas de like
+      const estDansLaBanque = banque.includes(phrase);
+      btnLike.disabled = dejaLike || !estDansLaBanque;
+
+      // On lit le nombre de likes seulement pour la phrase affichée, une seule fois par phrase
+      if (estDansLaBanque && !likesDejaDemandes.has(id)) {
+        likesDejaDemandes.add(id);
+        getDoc(doc(db, "likes", id))
+          .then((snap) => {
+            const data = snap.exists() ? snap.data() : null;
+            if (data && typeof data.count === "number" && !likesMap.has(id)) {
+              likesMap.set(id, data.count);
+            }
+            if (texteEl.textContent === phrase) majBoutonLike();
+          })
+          .catch(() => likesDejaDemandes.delete(id)); // on réessaiera à la prochaine occasion
+      }
     }
 
     async function chargerDonnees() {
       try {
-        const [snapPhrases, snapLikes] = await Promise.all([
-          getDocs(phrasesRef),
-          getDocs(likesColRef)
-        ]);
-
-        const phrasesVisiteurs = [];
-        snapPhrases.forEach((d) => {
-          const data = d.data();
-          if (data && typeof data.texte === "string" && data.texte.trim().length > 0) {
-            phrasesVisiteurs.push(data.texte.trim());
-          }
-        });
+        // Les phrases viennent surtout du cache du navigateur (voir phrases-cache.js)
+        const phrasesVisiteurs = await chargerPhrasesVisiteurs(db);
         banque = [...new Set([...banqueDeBase, ...phrasesVisiteurs])];
-
-        snapLikes.forEach((d) => {
-          const data = d.data();
-          if (data && typeof data.count === "number") {
-            likesMap.set(d.id, data.count);
-          }
-        });
-
         majBoutonLike();
       } catch (err) {
         // Garde la banque de base si hors-ligne
@@ -703,10 +712,46 @@
       majBoutonLike();
     });
 
+    /* ---------- Combiner et Mélanger ----------
+       Ces phrases sont créées sur le moment : elles ne sont jamais sauvegardées. */
+    const btnCombiner = document.getElementById("btn-combiner");
+    const btnMelanger = document.getElementById("btn-melanger");
+
+    function afficherCreation(texte) {
+      phrasePrecedente = texteEl.textContent;
+      texteEl.textContent = texte;
+      majBoutonBack();
+      majBoutonLike();
+    }
+
+    // Deux phrases différentes, collées avec un espace entre les deux
+    btnCombiner.addEventListener("click", () => {
+      if (banque.length < 2) return;
+      const a = Math.floor(Math.random() * banque.length);
+      let b = Math.floor(Math.random() * (banque.length - 1));
+      if (b >= a) b++;
+      afficherCreation(banque[a] + " " + banque[b]);
+    });
+
+    // De 1 à 10 mots, chacun pris dans une phrase au hasard, dans un ordre au hasard
+    btnMelanger.addEventListener("click", () => {
+      if (banque.length === 0) return;
+      const nombre = 1 + Math.floor(Math.random() * 10);
+      const mots = [];
+      for (let i = 0; i < nombre; i++) {
+        const phrase = banque[Math.floor(Math.random() * banque.length)];
+        const motsPhrase = phrase.split(/\s+/).filter(Boolean);
+        if (motsPhrase.length === 0) { i--; continue; }
+        mots.push(motsPhrase[Math.floor(Math.random() * motsPhrase.length)]);
+      }
+      afficherCreation(mots.join(" "));
+    });
+
     btnLike.addEventListener("click", async () => {
       const phrase = texteEl.textContent;
       const id = getPhraseId(phrase);
       if (mesLikes.has(id)) return;
+      if (!banque.includes(phrase)) return;
 
       mesLikes.add(id);
       localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));

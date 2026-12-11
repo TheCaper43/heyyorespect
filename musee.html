@@ -38,7 +38,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { chargerPhrasesVisiteurs } from "./phrases-cache.js";
 
 const dark = localStorage.getItem("heyyorespect_theme") === "dark";
 document.body.classList.toggle("dark", dark);
@@ -54,9 +55,9 @@ try {
     messagingSenderId: "588742730120",
     appId: "1:588742730120:web:7c06b4af73573e89859a3d"
   }));
-  const snap = await getDocs(collection(db, "phrases"));
-  snap.forEach(d => { const t = d.data().texte; if (typeof t === "string" && t.trim()) phrases.push(t.trim()); });
-  phrases = [...new Set(phrases)];
+  // Les phrases viennent surtout du cache du navigateur (voir phrases-cache.js)
+  const deVisiteurs = await chargerPhrasesVisiteurs(db);
+  phrases = [...new Set([...phrases, ...deVisiteurs])];
 } catch (e) { /* hors-ligne : on garde les phrases de secours */ }
 
 /* ---------- Scène ---------- */
