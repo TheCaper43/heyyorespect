@@ -891,7 +891,17 @@
       const a = Math.floor(Math.random() * banque.length);
       let b = Math.floor(Math.random() * (banque.length - 1));
       if (b >= a) b++;
-      afficherCreation(banque[a] + " " + banque[b]);
+
+      // Une phrase qui finit par ":" (ex. "Ma mère m'a dit:") passe toujours en premier,
+      // pour que la phrase suivante ait du sens
+      let premiere = banque[a];
+      let seconde = banque[b];
+      const finitParDeuxPoints = (p) => p.trimEnd().endsWith(":");
+      if (finitParDeuxPoints(seconde) && !finitParDeuxPoints(premiere)) {
+        [premiere, seconde] = [seconde, premiere];
+      }
+
+      afficherCreation(premiere + " " + seconde);
     });
 
     // De 1 à 10 mots, chacun pris dans une phrase au hasard, dans un ordre au hasard
