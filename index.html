@@ -14,43 +14,142 @@
     gtag('config', 'G-K7ZNGR0PZP');
   </script>
   <style>
+    /* ===== Boîte de conversation, avec un style "Aero" bleu et translucide ===== */
     :root {
-      --bg: #ffffff;
-      --fg: #000000;
-      --muted: #555555;
-      --placeholder: #666666;
-      --border: #000000;
-      --border-disabled: #888888;
-      --hover: #f4f4f4;
-      --active: #e6e6e6;
-      --teinte: #e8f0ff;
-      --teinte-hover: #d9e6ff;
-      --teinte-active: #c9dbff;
+      --fg: #1c1c1c;
+      --muted: #5f6b78;
+      --placeholder: #7b8794;
+
+      --g-body: radial-gradient(ellipse 120% 60% at 50% -5%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 70%),
+                linear-gradient(180deg, #bcd7f1 0%, #d9e9f8 38%, #eef5fc 70%, #f8fbff 100%);
+      --rayons: rgba(255,255,255,0.32);
+
+      --g-bar: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(214,232,250,0.92) 49%, rgba(186,214,242,0.94) 50%, rgba(214,232,250,0.96) 100%);
+      --bar-border: #7fa6cf;
+      --bar-text: #1e395b;
+      --bar-glow: rgba(255,255,255,0.9);
+
+      --panel-bg: linear-gradient(180deg, #ffffff 0%, #f1f7fd 100%);
+      --panel-border: #8fb3d9;
+      --panel-shadow: 0 2px 10px rgba(40,90,150,0.20), inset 0 1px 0 #ffffff;
+
+      --chat-bg: rgba(255,255,255,0.50);
+      --chat-shadow: 0 6px 24px rgba(40,90,150,0.25), inset 0 1px 0 rgba(255,255,255,0.9);
+      --zone-saisie: rgba(226,239,252,0.80);
+      --bulle-moi: linear-gradient(180deg, rgba(222,240,255,0.96) 0%, rgba(158,204,246,0.92) 100%);
+      --bulle-moi-border: #7fb0dd;
+      --bulle-moi-text: #0d2a4a;
+      --bulle-bot: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(234,243,252,0.92) 100%);
+      --bulle-bot-border: #bcd3ea;
+      --pastille: #3cb54a;
+
+      --btn-text: #000000;
+      --g-btn: linear-gradient(180deg, #fafafa 0%, #ececec 49%, #dedede 50%, #d0d0d0 100%);
+      --btn-border: #707070;
+      --g-btn-hover: linear-gradient(180deg, #eaf6fd 0%, #d9f0fc 49%, #bee6fd 50%, #a7d9f5 100%);
+      --btn-border-hover: #3c7fb1;
+      --g-btn-active: linear-gradient(180deg, #e5f4fc 0%, #c4e5f6 49%, #98d1ef 50%, #68b3db 100%);
+      --btn-border-active: #2c628b;
+      --btn-inner: rgba(255,255,255,0.75);
+
+      --g-pri: linear-gradient(180deg, #f0f8ff 0%, #d4e9fa 49%, #b6d9f5 50%, #cfe6f8 100%);
+      --g-pri-hover: linear-gradient(180deg, #e2f3ff 0%, #bfe2fb 49%, #98d0f6 50%, #b4e0fb 100%);
+      --g-pri-active: linear-gradient(180deg, #cfeafc 0%, #9fd1f1 49%, #6dbaea 50%, #82c4ee 100%);
+      --pri-border: #3c7fb1;
+      --pri-glow: 0 0 5px rgba(60,127,177,0.55);
+
+      --off-bg: #f4f4f4;
+      --off-border: #adb2b5;
+      --off-text: #838383;
+
+      --menu-bg: #fbfbfb;
+      --menu-border: #979797;
+      --menu-hl: linear-gradient(180deg, #f6f9fd 0%, #dbeafa 100%);
+      --menu-hl-border: #7da2ce;
+      --menu-shadow: 2px 3px 5px rgba(0,0,0,0.30);
+
+      --input-bg: #ffffff;
+      --input-border: #abadb3;
+      --input-focus: #3d7bad;
+      --focus-ring: #5aa0e0;
+
+      --heart: #d63a35;
+      --vs: #2b5f93;
     }
 
     body.dark {
-      --bg: #0e0e0e;
-      --fg: #f2f2f2;
-      --muted: #aaaaaa;
-      --placeholder: #888888;
-      --border: #f2f2f2;
-      --border-disabled: #555555;
-      --hover: #1c1c1c;
-      --active: #2a2a2a;
-      --teinte: #14213a;
-      --teinte-hover: #1a2a4a;
-      --teinte-active: #213459;
+      color-scheme: dark;
+      --fg: #e9f1fa;
+      --muted: #9db3cb;
+      --placeholder: #7f95ad;
+
+      --g-body: radial-gradient(ellipse 120% 60% at 50% -5%, rgba(90,150,220,0.35) 0%, rgba(90,150,220,0) 70%),
+                linear-gradient(180deg, #0f2440 0%, #0a1a30 45%, #060e1b 100%);
+      --rayons: rgba(120,170,230,0.05);
+
+      --g-bar: linear-gradient(180deg, rgba(70,110,160,0.80) 0%, rgba(30,58,96,0.94) 49%, rgba(18,42,76,0.96) 50%, rgba(26,52,88,0.96) 100%);
+      --bar-border: #3a6291;
+      --bar-text: #dcebfa;
+      --bar-glow: rgba(10,30,60,0.9);
+
+      --panel-bg: linear-gradient(180deg, #16304f 0%, #10243f 100%);
+      --panel-border: #3f6a9a;
+      --panel-shadow: 0 2px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.10);
+
+      --chat-bg: rgba(12,28,52,0.55);
+      --chat-shadow: 0 6px 28px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.10);
+      --zone-saisie: rgba(16,36,63,0.80);
+      --bulle-moi: linear-gradient(180deg, #3d78b8 0%, #2c5f98 100%);
+      --bulle-moi-border: #8cc4f5;
+      --bulle-moi-text: #ffffff;
+      --bulle-bot: linear-gradient(180deg, rgba(44,76,116,0.96) 0%, rgba(30,56,90,0.96) 100%);
+      --bulle-bot-border: #4a77a8;
+      --pastille: #52d160;
+
+      --btn-text: #eaf3fc;
+      --g-btn: linear-gradient(180deg, #3b5a80 0%, #2d4768 49%, #233b5a 50%, #2a4467 100%);
+      --btn-border: #5f86b3;
+      --g-btn-hover: linear-gradient(180deg, #4f78a8 0%, #3f6794 49%, #335a88 50%, #3d6a9c 100%);
+      --btn-border-hover: #8fbbe6;
+      --g-btn-active: linear-gradient(180deg, #2a4d78 0%, #1f3d63 49%, #183257 50%, #1d4170 100%);
+      --btn-border-active: #8fbbe6;
+      --btn-inner: rgba(255,255,255,0.14);
+
+      --g-pri: linear-gradient(180deg, #4a86c4 0%, #3470ad 49%, #2a5f98 50%, #3a78b5 100%);
+      --g-pri-hover: linear-gradient(180deg, #5c9ad9 0%, #4683c4 49%, #3a72ae 50%, #4b8cc9 100%);
+      --g-pri-active: linear-gradient(180deg, #2f66a0 0%, #245690 49%, #1d4a80 50%, #265a94 100%);
+      --pri-border: #8cc4f5;
+      --pri-glow: 0 0 6px rgba(120,190,250,0.45);
+
+      --off-bg: #1a2a40;
+      --off-border: #3a4d66;
+      --off-text: #70849c;
+
+      --menu-bg: #10243f;
+      --menu-border: #4a77a8;
+      --menu-hl: linear-gradient(180deg, #3b6aa0 0%, #2c527f 100%);
+      --menu-hl-border: #7fb0e3;
+      --menu-shadow: 2px 3px 8px rgba(0,0,0,0.6);
+
+      --input-bg: #0c1c31;
+      --input-border: #4a77a8;
+      --input-focus: #8cc4f5;
+      --focus-ring: #8cc4f5;
+
+      --heart: #ff6b66;
+      --vs: #8cc4f5;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Times New Roman", Times, Georgia, serif;
+      font-family: "Segoe UI", "Segoe UI Variable", Tahoma, "Noto Sans", "DejaVu Sans", Arial, sans-serif;
     }
 
     body {
-      background-color: var(--bg);
+      background: var(--g-body);
+      background-color: #d9e9f8;
       color: var(--fg);
       min-height: 100vh;
       display: flex;
@@ -58,33 +157,113 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 20px;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      padding: 56px 20px 20px;
+      transition: color 0.15s ease;
+    }
+
+    /* Reflets de verre en diagonale, derrière tout */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(115deg, transparent 0 28%, var(--rayons) 28% 44%, transparent 44% 58%, var(--rayons) 58% 64%, transparent 64% 100%);
+    }
+
+    /* Barre de menu en verre, avec le titre au centre */
+    body::after {
+      content: "hey yo respect!";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 38px;
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--bar-text);
+      text-shadow: 0 0 8px var(--bar-glow), 0 0 3px var(--bar-glow);
+      background: var(--g-bar);
+      border-bottom: 1px solid var(--bar-border);
+      box-shadow: 0 1px 8px rgba(30,70,120,0.25), inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    @media (max-width: 640px) {
+      body::after { content: ""; }
     }
 
     #top-bar {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: 5px;
+      right: 8px;
+      z-index: 5;
       display: flex;
-      gap: 6px;
+      gap: 2px;
       align-items: center;
     }
 
-    #btn-games,
-    #btn-mode,
-    #btn-theme {
-      padding: 4px 10px;
-      font-size: 0.85rem;
+    #menu-games {
+      position: fixed;
+      top: 5px;
+      left: 8px;
+      z-index: 6;
+      text-align: left;
     }
 
-    /* Modes : normal et versus */
+    /* Éléments de la barre de menu : plats, et en bleu brillant au survol */
+    #btn-games,
+    #btn-mode,
+    #btn-theme,
+    #btn-secret {
+      padding: 3px 10px;
+      font-size: 0.85rem;
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--bar-text);
+      text-shadow: 0 0 6px var(--bar-glow);
+    }
+
+    #btn-games:hover:not(:disabled),
+    #btn-mode:hover:not(:disabled),
+    #btn-theme:hover:not(:disabled),
+    #btn-secret:hover:not(:disabled) {
+      background: var(--g-btn-hover);
+      border-color: var(--btn-border-hover);
+      box-shadow: inset 0 0 0 1px var(--btn-inner);
+      color: #000;
+      text-shadow: none;
+    }
+
+    #btn-games:active:not(:disabled),
+    #btn-mode:active:not(:disabled),
+    #btn-theme:active:not(:disabled),
+    #btn-secret:active:not(:disabled),
+    #btn-games[aria-expanded="true"] {
+      background: var(--g-btn-active);
+      border-color: var(--btn-border-active);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.25);
+      color: #000;
+      text-shadow: none;
+    }
+
+    /* Modes : normal (la conversation) et versus */
     #mode-normal,
     #mode-versus,
     #fin-versus {
       display: flex;
       flex-direction: column;
       align-items: center;
+    }
+
+    #mode-normal {
+      width: 100%;
     }
 
     #mode-normal[hidden],
@@ -106,14 +285,23 @@
       width: min(90vw, 420px);
       min-height: 110px;
       padding: 18px 16px;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       line-height: 1.4;
       white-space: pre-line;
       overflow-wrap: anywhere;
+      border-radius: 5px;
     }
 
     #vs {
       font-size: 1.6rem;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--vs);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.7), 0 0 8px rgba(255,255,255,0.6);
+    }
+
+    body.dark #vs {
+      text-shadow: 0 0 10px rgba(80,150,230,0.6);
     }
 
     #fin-titre {
@@ -123,11 +311,17 @@
     }
 
     #gagnante {
-      font-size: 1.45rem;
+      width: min(92vw, 600px);
+      padding: 1rem 1.3rem;
+      font-size: 1.4rem;
       line-height: 1.4;
-      max-width: 600px;
       white-space: pre-line;
       margin-bottom: 1.4rem;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      box-shadow: var(--panel-shadow);
+      overflow-wrap: anywhere;
     }
 
     @media (min-width: 900px) {
@@ -141,20 +335,16 @@
       }
     }
 
-    /* Menu déroulant Games (en haut à gauche) */
-    #menu-games {
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      text-align: left;
-    }
-
+    /* Menu déroulant Games (en haut à gauche), comme un menu Windows 7 */
     #liste-games {
       display: flex;
       flex-direction: column;
-      margin-top: 4px;
-      border: 1px solid var(--border);
-      background-color: var(--bg);
+      margin-top: 3px;
+      min-width: 150px;
+      padding: 3px;
+      border: 1px solid var(--menu-border);
+      background-color: var(--menu-bg);
+      box-shadow: var(--menu-shadow);
     }
 
     #liste-games[hidden] {
@@ -165,19 +355,14 @@
       color: var(--fg);
       text-decoration: none;
       padding: 5px 14px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 3px;
     }
 
     #liste-games a:hover {
-      background-color: var(--hover);
-    }
-
-    #btn-secret {
-      position: fixed;
-      bottom: 16px;
-      left: 16px;
-      padding: 5px 10px;
-      font-size: 0.9rem;
+      background: var(--menu-hl);
+      border-color: var(--menu-hl-border);
     }
 
     #vue-principale {
@@ -200,88 +385,162 @@
     #image-secret {
       max-width: 100%;
       max-height: 75vh;
-      border: 1px solid var(--border);
+      padding: 5px;
+      background: #ffffff;
+      border: 1px solid var(--panel-border);
+      border-radius: 3px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.3);
       display: block;
     }
 
-    /* Hauteur minimale : les boutons restent en place quand la phrase change de longueur */
-    #texte {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 9rem;
-      font-size: 1.45rem;
-      font-weight: normal;
-      margin-bottom: 1.2rem;
-      max-width: 600px;
-      line-height: 1.4;
-      white-space: pre-line;
-    }
-
-    /* Bloc de boutons : Combiner, Random et Générer ont exactement les mêmes bords gauche et droit.
-       Le bloc est centré ; le cœur se place à droite, hors du bloc. */
-    #bloc-boutons {
+    /* ---------- La conversation ---------- */
+    #fenetre-chat {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      width: 14rem;
+      width: min(100%, 560px);
+      height: min(calc(100vh - 110px), 640px);
+      height: min(calc(100dvh - 110px), 640px);
+      background: var(--chat-bg);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      box-shadow: var(--chat-shadow);
+      overflow: hidden;
     }
 
-    #ligne-combiner {
-      position: relative;
+    #entete-chat {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--g-bar);
+      border-bottom: 1px solid var(--bar-border);
+      color: var(--bar-text);
+      font-weight: 600;
+      text-align: left;
     }
 
-    #ligne-combiner #btn-like {
-      position: absolute;
-      left: 100%;
-      top: 50%;
-      transform: translateY(-50%);
-      margin-left: 12px;
+    .pastille {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pastille);
+      box-shadow: 0 0 6px var(--pastille);
+      flex: none;
     }
 
-    #actions-secondaires {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    #statut-ajout {
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: normal;
+      color: var(--bar-text);
     }
 
-    #actions-secondaires button {
-      width: 100%;
-      padding-left: 0;
-      padding-right: 0;
+    #messages {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
     }
 
-    /* Combiner : le bouton principal, avec une discrète teinte bleue */
-    #btn-combiner {
-      display: block;
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 1.2rem;
-      background-color: var(--teinte);
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 84%;
     }
 
-    #btn-combiner:hover:not(:disabled) {
-      background-color: var(--teinte-hover);
+    /* L'animation d'arrivée ne joue qu'une fois par message (pas quand on revient du Versus mode) */
+    .msg.anime {
+      animation: arrivee 0.18s ease-out;
     }
 
-    #btn-combiner:active:not(:disabled) {
-      background-color: var(--teinte-active);
+    .msg.moi {
+      align-self: flex-end;
+      align-items: flex-end;
     }
 
-    /* Cœur : vide, puis plein une fois aimé */
-    #btn-like {
+    .msg.bot {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    @keyframes arrivee {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .bulle {
+      padding: 8px 14px;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      line-height: 1.4;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      text-align: left;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 1px 3px rgba(30,70,120,0.18);
+    }
+
+    .moi .bulle {
+      background: var(--bulle-moi);
+      border: 1px solid var(--bulle-moi-border);
+      border-bottom-right-radius: 4px;
+      color: var(--bulle-moi-text);
+    }
+
+    .bot .bulle {
+      background: var(--bulle-bot);
+      border: 1px solid var(--bulle-bot-border);
+      border-bottom-left-radius: 4px;
+      color: var(--fg);
+    }
+
+    /* Les trois points pendant que le site "écrit" */
+    .bulle.ecrit {
+      display: flex;
+      gap: 5px;
+      padding: 12px 16px;
+    }
+
+    .bulle.ecrit span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: point 1s infinite ease-in-out;
+    }
+
+    .bulle.ecrit span:nth-child(2) { animation-delay: 0.15s; }
+    .bulle.ecrit span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes point {
+      0%, 60%, 100% { opacity: 0.3; transform: none; }
+      30% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    /* Petit cœur sous chaque réponse du site */
+    .coeur {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 6px;
+      gap: 4px;
+      margin: 2px 0 0 4px;
+      padding: 1px 4px;
       border: none;
-      background-color: transparent;
-      font-size: 1.1rem;
+      background: none;
+      box-shadow: none;
+      color: var(--heart);
+      font-size: 0.8rem;
+      font-weight: 600;
     }
 
-    #btn-like svg {
-      width: 26px;
-      height: 26px;
+    .coeur svg {
+      width: 16px;
+      height: 16px;
       fill: none;
       stroke: currentColor;
       stroke-width: 2;
@@ -289,72 +548,65 @@
       transition: fill 0.15s ease, transform 0.15s ease;
     }
 
-    #btn-like:hover:not(:disabled) {
-      background-color: transparent;
+    .coeur .nb {
+      color: var(--muted);
     }
 
-    #btn-like:hover:not(:disabled) svg {
-      transform: scale(1.1);
+    .coeur:hover:not(:disabled),
+    .coeur:active:not(:disabled) {
+      background: none;
+      box-shadow: none;
     }
 
-    #btn-like.aime svg {
+    .coeur:hover:not(:disabled) svg {
+      transform: scale(1.15);
+    }
+
+    .coeur.aime svg {
       fill: currentColor;
     }
 
-    #btn-like:disabled {
-      color: var(--fg);
+    .coeur:disabled {
+      color: var(--heart);
+      background: none;
+      border: none;
       cursor: default;
     }
 
-    button {
-      background-color: var(--bg);
-      color: var(--fg);
-      border: 1px solid var(--border);
-      padding: 5px 14px;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    button:hover:not(:disabled) {
-      background-color: var(--hover);
-    }
-
-    button:active:not(:disabled) {
-      background-color: var(--active);
-    }
-
-    button:disabled {
-      cursor: default;
-      color: var(--muted);
-      border-color: var(--border-disabled);
-    }
-
-    /* Boîte d'ajout en bas à droite */
+    /* Zone de saisie, comme dans une fenêtre de conversation */
     #ajout-container {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
+      flex: none;
       display: flex;
       align-items: flex-end;
-      gap: 6px;
-      background-color: var(--bg);
-      max-width: calc(100vw - 80px);
+      gap: 8px;
+      padding: 8px;
+      background: var(--zone-saisie);
+      border-top: 1px solid var(--panel-border);
     }
 
     #nouvelle-phrase {
-      background-color: var(--bg);
+      flex: 1 1 auto;
+      min-width: 0;
+      background-color: var(--input-bg);
       color: var(--fg);
-      border: 1px solid var(--border);
-      padding: 5px 8px;
-      font-size: 0.9rem;
+      border: 1px solid var(--input-border);
+      border-top-color: #8e9099;
+      border-radius: 4px;
+      padding: 6px 9px;
+      font-size: 1rem;
       line-height: 1.25;
-      width: 200px;
-      min-height: 29px;
-      max-height: 160px;
+      min-height: 33px;
+      max-height: 120px;
       resize: none;
       overflow-y: auto;
       outline: none;
       display: block;
+      text-align: left;
+    }
+
+    #nouvelle-phrase:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 4px rgba(61,123,173,0.55);
     }
 
     #nouvelle-phrase::placeholder {
@@ -362,46 +614,87 @@
     }
 
     #btn-ajouter {
-      padding: 5px 10px;
-      font-size: 0.9rem;
-      flex-shrink: 0;
+      flex: none;
+      padding: 6px 16px;
+      font-size: 0.95rem;
+      background: var(--g-pri);
+      border-color: var(--pri-border);
+      box-shadow: inset 0 0 0 1px var(--btn-inner), var(--pri-glow);
     }
 
-    #statut-ajout {
-      position: fixed;
-      bottom: 52px;
-      right: 16px;
-      font-size: 0.85rem;
-      color: var(--fg);
+    #btn-ajouter:hover:not(:disabled) {
+      background: var(--g-pri-hover);
     }
 
-    /* Sur cellulaire : la zone d'ajout prend toute la place entre le "?" et le bord droit */
+    #btn-ajouter:active:not(:disabled) {
+      background: var(--g-pri-active);
+    }
+
+    /* Boutons Windows 7 : dégradé brillant, bordure fine, reflet intérieur */
+    button {
+      background: var(--g-btn);
+      color: var(--btn-text);
+      border: 1px solid var(--btn-border);
+      border-radius: 3px;
+      box-shadow: inset 0 0 0 1px var(--btn-inner);
+      padding: 5px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--g-btn-hover);
+      border-color: var(--btn-border-hover);
+    }
+
+    button:active:not(:disabled) {
+      background: var(--g-btn-active);
+      border-color: var(--btn-border-active);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.25);
+    }
+
+    button:disabled {
+      cursor: default;
+      background: var(--off-bg);
+      color: var(--off-text);
+      border-color: var(--off-border);
+      box-shadow: none;
+    }
+
+    button:focus-visible,
+    #liste-games a:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 1px;
+    }
+
     @media (max-width: 480px) {
-      #ajout-container {
-        left: 60px;
-        max-width: none;
+      body {
+        padding: 50px 8px 8px;
+      }
+
+      #fenetre-chat {
+        height: calc(100vh - 62px);
+        height: calc(100dvh - 62px);
       }
 
       #nouvelle-phrase {
-        flex: 1 1 auto;
-        width: auto;
-        min-width: 0;
+        font-size: 16px; /* évite le zoom automatique sur iPhone */
       }
     }
 
-    /* Très petits écrans : bloc de boutons un peu plus étroit pour que le cœur reste visible */
     @media (max-width: 340px) {
-      #bloc-boutons {
-        width: 11.5rem;
+      #btn-games,
+      #btn-mode,
+      #btn-theme,
+      #btn-secret {
+        padding: 3px 6px;
+        font-size: 0.8rem;
       }
+    }
 
-      #ligne-combiner #btn-like {
-        margin-left: 8px;
-      }
-
-      #nouvelle-phrase {
-        font-size: 0.85rem;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      .msg.anime, .bulle.ecrit span { animation: none; }
     }
   </style>
 </head>
@@ -419,26 +712,30 @@
   <div id="top-bar">
     <button id="btn-mode" type="button">Versus mode</button>
     <button id="btn-theme" type="button">Dark mode</button>
+    <button id="btn-secret" type="button" aria-label="Secret">?</button>
   </div>
 
   <div id="vue-principale">
     <div id="mode-normal">
-      <p id="texte">hey yo respect!</p>
-      <div id="bloc-boutons">
-        <div id="ligne-combiner">
-          <button id="btn-combiner" type="button">Combiner</button>
-          <button id="btn-like" type="button" aria-label="Aimer cette phrase" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-            </svg>
-            <span id="nb-likes">0</span>
-          </button>
+      <section id="fenetre-chat" aria-label="Conversation avec hey yo respect!">
+        <div id="entete-chat">
+          <span class="pastille" aria-hidden="true"></span>
+          <span>hey yo respect!</span>
+          <span id="statut-ajout" role="status"></span>
         </div>
-        <div id="actions-secondaires">
-          <button id="btn-melanger" type="button">Random</button>
-          <button id="btn-generer" type="button">Générer</button>
-        </div>
-      </div>
+        <div id="messages" role="log" aria-live="polite"></div>
+        <form id="ajout-container">
+          <textarea
+            id="nouvelle-phrase"
+            rows="1"
+            placeholder="Écris un message..."
+            maxlength="150"
+            autocomplete="off"
+            enterkeyhint="send"
+          ></textarea>
+          <button id="btn-ajouter" type="submit">Envoyer</button>
+        </form>
+      </section>
     </div>
 
     <div id="mode-versus" hidden>
@@ -453,21 +750,6 @@
         <button id="btn-recommencer" type="button">Recommencer</button>
       </div>
     </div>
-
-    <p id="statut-ajout"></p>
-    <button id="btn-secret" type="button">?</button>
-
-    <form id="ajout-container">
-      <textarea
-        id="nouvelle-phrase"
-        rows="1"
-        placeholder="Ajouter une phrase..."
-        maxlength="150"
-        autocomplete="off"
-        enterkeyhint="enter"
-      ></textarea>
-      <button id="btn-ajouter" type="submit">Ajouter</button>
-    </form>
   </div>
 
   <div id="vue-secret">
@@ -588,27 +870,20 @@
     const champPhrase = document.getElementById("nouvelle-phrase");
 
     function ajusterTailleChamp() {
-      const estMobile = window.innerWidth <= 480;
-      const largeurBase = estMobile ? 145 : 200;
-      const largeurMax = Math.min(420, window.innerWidth - 150);
-
+      // La largeur est gérée par le CSS ; ici, seulement la hauteur (une ligne de plus à chaque Entrée)
       champPhrase.style.height = "auto";
-
-      if (estMobile) {
-        // Sur cellulaire, la largeur est gérée par le CSS (toute la place disponible)
-        champPhrase.style.width = "";
-      } else {
-        champPhrase.style.width = largeurBase + "px";
-        const longueur = champPhrase.value.length;
-        if (longueur > 22) {
-          const extra = Math.min(largeurMax - largeurBase, (longueur - 22) * 5);
-          champPhrase.style.width = (largeurBase + extra) + "px";
-        }
-      }
-
-      const nouvelleHauteur = Math.min(160, Math.max(29, champPhrase.scrollHeight));
+      const nouvelleHauteur = Math.min(120, Math.max(33, champPhrase.scrollHeight));
       champPhrase.style.height = nouvelleHauteur + "px";
     }
+
+    // Sur ordinateur : Entrée envoie, Maj+Entrée fait une nouvelle ligne.
+    // Sur cellulaire (écran tactile) : Entrée fait une nouvelle ligne, le bouton Envoyer envoie.
+    champPhrase.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia("(pointer: fine)").matches) {
+        e.preventDefault();
+        document.getElementById("btn-ajouter").click();
+      }
+    });
 
     champPhrase.addEventListener("input", ajusterTailleChamp);
     window.addEventListener("resize", ajusterTailleChamp);
@@ -625,10 +900,6 @@
       if (el) el.addEventListener("click", () => suivre(nom));
     }
 
-    suivreClic("btn-combiner", "combiner");
-    suivreClic("btn-melanger", "random");
-    suivreClic("btn-generer", "generer");
-    suivreClic("btn-like", "like");
     suivreClic("btn-games", "menu_games");
     suivreClic("choix-a", "versus_choix");
     suivreClic("choix-b", "versus_choix");
@@ -754,19 +1025,12 @@
     const likesDejaDemandes = new Set(); // phrases dont on a déjà lu le nombre de likes
     const mesLikes = new Set(JSON.parse(localStorage.getItem("heyyorespect_likes") || "[]"));
 
-    // Cœurs sur des phrases créées (Combiner, Random) : seulement pour la session, jamais enregistrés
-    const likesLocaux = new Set();
-
-    const texteEl = document.getElementById("texte");
-    const btnLike = document.getElementById("btn-like");
-    const nbLikesEl = document.getElementById("nb-likes");
+    const messagesEl = document.getElementById("messages");
     const formAjout = document.getElementById("ajout-container");
     const inputPhrase = document.getElementById("nouvelle-phrase");
-    const btnAjouter = document.getElementById("btn-ajouter");
     const statutEl = document.getElementById("statut-ajout");
-    const btnGenerer = document.getElementById("btn-generer");
 
-    // Phrases déjà vues (pour que Générer favorise les nouvelles)
+    // Phrases déjà dites par le site (pour qu'il préfère celles qu'on n'a pas encore vues)
     const vues = new Set(JSON.parse(localStorage.getItem("heyyorespect_vues") || "[]"));
 
     function sauvegarderVues() {
@@ -818,22 +1082,52 @@
       return "p_" + Math.abs(hash).toString(36) + "_" + str.length;
     }
 
-    function majBoutonLike() {
-      const phrase = texteEl.textContent;
+    async function chargerDonnees() {
+      try {
+        // Les phrases viennent surtout du cache du navigateur (voir phrases-cache.js)
+        const phrasesVisiteurs = await chargerPhrasesVisiteurs(db);
+        banque = [...new Set([...banqueDeBase, ...phrasesVisiteurs])];
+      } catch (err) {
+        // Garde la banque de base si hors-ligne
+      }
+    }
+
+    chargerDonnees();
+
+    /* ---------- La conversation ----------
+       Elle vit seulement dans la page : un rafraîchissement la remet à zéro. */
+    const SVG_COEUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
+    // Pour mettre à jour tous les cœurs d'une même phrase quand son nombre de likes change
+    const afficheursLikes = new Map();
+
+    function majCoeurs(id) {
+      (afficheursLikes.get(id) || []).forEach((maj) => maj());
+    }
+
+    function creerCoeur(phrase) {
       const id = getPhraseId(phrase);
-      const estDansLaBanque = banque.includes(phrase);
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "coeur";
+      bouton.setAttribute("aria-label", "Aimer cette phrase");
+      bouton.innerHTML = SVG_COEUR + '<span class="nb">0</span>';
+      const nb = bouton.querySelector(".nb");
 
-      // Phrase de la banque : likes partagés (Firebase). Phrase créée par Combiner ou Random : cœur local.
-      const dejaLike = estDansLaBanque ? mesLikes.has(id) : likesLocaux.has(phrase);
-      const count = estDansLaBanque ? (likesMap.get(id) || 0) : (dejaLike ? 1 : 0);
+      function maj() {
+        const dejaLike = mesLikes.has(id);
+        nb.textContent = likesMap.get(id) || 0;
+        bouton.classList.toggle("aime", dejaLike);
+        bouton.setAttribute("aria-pressed", String(dejaLike));
+        bouton.disabled = dejaLike;
+      }
 
-      nbLikesEl.textContent = count;
-      btnLike.classList.toggle("aime", dejaLike);
-      btnLike.setAttribute("aria-pressed", String(dejaLike));
-      btnLike.disabled = dejaLike;
+      if (!afficheursLikes.has(id)) afficheursLikes.set(id, []);
+      afficheursLikes.get(id).push(maj);
+      maj();
 
-      // On lit le nombre de likes seulement pour la phrase affichée, une seule fois par phrase
-      if (estDansLaBanque && !likesDejaDemandes.has(id)) {
+      // On lit le nombre de likes une seule fois par phrase
+      if (!likesDejaDemandes.has(id)) {
         likesDejaDemandes.add(id);
         getDoc(doc(db, "likes", id))
           .then((snap) => {
@@ -841,113 +1135,108 @@
             if (data && typeof data.count === "number" && !likesMap.has(id)) {
               likesMap.set(id, data.count);
             }
-            if (texteEl.textContent === phrase) majBoutonLike();
+            majCoeurs(id);
           })
           .catch(() => likesDejaDemandes.delete(id)); // on réessaiera à la prochaine occasion
       }
-    }
 
-    async function chargerDonnees() {
-      try {
-        // Les phrases viennent surtout du cache du navigateur (voir phrases-cache.js)
-        const phrasesVisiteurs = await chargerPhrasesVisiteurs(db);
-        banque = [...new Set([...banqueDeBase, ...phrasesVisiteurs])];
-        majBoutonLike();
-      } catch (err) {
-        // Garde la banque de base si hors-ligne
-      }
-    }
+      bouton.addEventListener("click", async () => {
+        if (mesLikes.has(id)) return;
 
-    chargerDonnees();
-    majBoutonLike();
-
-    // Générer : une seule phrase de la banque (les likes partagés fonctionnent ici)
-    btnGenerer.addEventListener("click", () => {
-      if (banque.length <= 1) return;
-
-      const choisi = choisirPhrasePonderee(banque, texteEl.textContent);
-      if (!choisi) return;
-
-      vues.add(choisi);
-      sauvegarderVues();
-
-      texteEl.textContent = choisi;
-      majBoutonLike();
-    });
-
-    /* ---------- Combiner et Random ----------
-       Ces phrases sont créées sur le moment : elles ne sont jamais sauvegardées. */
-    const btnCombiner = document.getElementById("btn-combiner");
-    const btnMelanger = document.getElementById("btn-melanger");
-
-    function afficherCreation(texte) {
-      texteEl.textContent = texte;
-      majBoutonLike();
-    }
-
-    // Deux phrases différentes, collées avec un espace entre les deux
-    btnCombiner.addEventListener("click", () => {
-      if (banque.length < 2) return;
-      const a = Math.floor(Math.random() * banque.length);
-      let b = Math.floor(Math.random() * (banque.length - 1));
-      if (b >= a) b++;
-
-      // Une phrase qui finit par ":" (ex. "Ma mère m'a dit:") passe toujours en premier,
-      // pour que la phrase suivante ait du sens
-      let premiere = banque[a];
-      let seconde = banque[b];
-      const finitParDeuxPoints = (p) => p.trimEnd().endsWith(":");
-      if (finitParDeuxPoints(seconde) && !finitParDeuxPoints(premiere)) {
-        [premiere, seconde] = [seconde, premiere];
-      }
-
-      afficherCreation(premiere + " " + seconde);
-    });
-
-    // De 1 à 10 mots, chacun pris dans une phrase au hasard, dans un ordre au hasard
-    btnMelanger.addEventListener("click", () => {
-      if (banque.length === 0) return;
-      const nombre = 1 + Math.floor(Math.random() * 10);
-      const mots = [];
-      for (let i = 0; i < nombre; i++) {
-        const phrase = banque[Math.floor(Math.random() * banque.length)];
-        const motsPhrase = phrase.split(/\s+/).filter(Boolean);
-        if (motsPhrase.length === 0) { i--; continue; }
-        mots.push(motsPhrase[Math.floor(Math.random() * motsPhrase.length)]);
-      }
-      afficherCreation(mots.join(" "));
-    });
-
-    btnLike.addEventListener("click", async () => {
-      const phrase = texteEl.textContent;
-      const id = getPhraseId(phrase);
-
-      // Phrase créée : le cœur se remplit, mais rien n'est envoyé à Firebase
-      if (!banque.includes(phrase)) {
-        likesLocaux.add(phrase);
-        majBoutonLike();
-        return;
-      }
-
-      if (mesLikes.has(id)) return;
-
-      mesLikes.add(id);
-      localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));
-      const nouveauTotal = (likesMap.get(id) || 0) + 1;
-      likesMap.set(id, nouveauTotal);
-      majBoutonLike();
-
-      try {
-        await setDoc(doc(db, "likes", id), {
-          count: increment(1)
-        }, { merge: true });
-      } catch (err) {
-        mesLikes.delete(id);
+        mesLikes.add(id);
         localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));
-        likesMap.set(id, nouveauTotal - 1);
-        majBoutonLike();
-      }
-    });
+        const nouveauTotal = (likesMap.get(id) || 0) + 1;
+        likesMap.set(id, nouveauTotal);
+        majCoeurs(id);
+        suivre("like");
+
+        try {
+          await setDoc(doc(db, "likes", id), {
+            count: increment(1)
+          }, { merge: true });
+        } catch (err) {
+          mesLikes.delete(id);
+          localStorage.setItem("heyyorespect_likes", JSON.stringify([...mesLikes]));
+          likesMap.set(id, nouveauTotal - 1);
+          majCoeurs(id);
+        }
+      });
+
+      return bouton;
+    }
+
+    function retirerAnimation(bloc) {
+      bloc.addEventListener("animationend", () => bloc.classList.remove("anime"), { once: true });
+    }
+
+    function defiler() {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function creerBulle(texte) {
+      const bulle = document.createElement("div");
+      bulle.className = "bulle";
+      bulle.textContent = texte;
+      return bulle;
+    }
+
+    function creerMessageSite(texte) {
+      const bloc = document.createElement("div");
+      bloc.className = "msg bot anime";
+      retirerAnimation(bloc);
+      bloc.appendChild(creerBulle(texte));
+      bloc.appendChild(creerCoeur(texte));
+      return bloc;
+    }
+
+    function ajouterMessageMoi(texte) {
+      const bloc = document.createElement("div");
+      bloc.className = "msg moi anime";
+      retirerAnimation(bloc);
+      bloc.appendChild(creerBulle(texte));
+      messagesEl.appendChild(bloc);
+      defiler();
+    }
+
+    // Les trois points "le site écrit..."
+    function ajouterEcriture() {
+      const bloc = document.createElement("div");
+      bloc.className = "msg bot anime";
+      retirerAnimation(bloc);
+      bloc.setAttribute("aria-label", "hey yo respect! écrit");
+      const bulle = document.createElement("div");
+      bulle.className = "bulle ecrit";
+      for (let i = 0; i < 3; i++) bulle.appendChild(document.createElement("span"));
+      bloc.appendChild(bulle);
+      messagesEl.appendChild(bloc);
+      defiler();
+      return bloc;
+    }
+
+    let derniereReponse = "hey yo respect!";
+
+    // Le site répond avec une phrase au hasard, jamais celle que la personne vient d'écrire
+    function repondre(blocEcriture, aExclure) {
+      const delai = 600 + Math.random() * 900;
+      setTimeout(() => {
+        const exclue = aExclure.trim().toLowerCase();
+        const liste = banque.filter((p) => p.trim().toLowerCase() !== exclue);
+        const choisi = choisirPhrasePonderee(liste, derniereReponse);
+        if (!choisi) {
+          blocEcriture.remove();
+          return;
+        }
+        derniereReponse = choisi;
+        vues.add(choisi);
+        sauvegarderVues();
+        blocEcriture.replaceWith(creerMessageSite(choisi));
+        defiler();
+      }, delai);
+    }
+
+    // Le site dit bonjour en premier
+    messagesEl.appendChild(creerMessageSite(derniereReponse));
+    vues.add(derniereReponse);
 
     let timerStatut;
     function afficherStatut(msg) {
@@ -958,33 +1247,47 @@
       }, 2500);
     }
 
+    // Mêmes liens refusés que dans les règles Firestore (qui restent la vraie protection)
+    const LIEN_INTERDIT = /(https?:|www\.|\.(com|net|org|ru|xyz|io|cc|top|link|club|site|online|onion)\b)/i;
+    const enCoursEnvoi = new Set();
+
     formAjout.addEventListener("submit", async (e) => {
       e.preventDefault();
       const propre = inputPhrase.value.trim();
       if (!propre) return;
 
-      if (banque.some((p) => p.toLowerCase() === propre.toLowerCase())) {
-        afficherStatut("Déjà dans la liste.");
-        inputPhrase.value = "";
-        ajusterTailleChamp();
+      if (LIEN_INTERDIT.test(propre)) {
+        afficherStatut("Les liens ne sont pas permis.");
         return;
       }
 
-      btnAjouter.disabled = true;
+      // Le message apparaît tout de suite, et le site répond
+      inputPhrase.value = "";
+      ajusterTailleChamp();
+      ajouterMessageMoi(propre);
+      repondre(ajouterEcriture(), propre);
+      suivre("message_envoye");
+
+      // Ce que la personne écrit est enregistré dans la banque de phrases
+      const cle = propre.toLowerCase();
+      if (enCoursEnvoi.has(cle) || banque.some((p) => p.toLowerCase() === cle)) {
+        afficherStatut("Déjà dans la liste.");
+        return;
+      }
+
+      enCoursEnvoi.add(cle);
       try {
         await addDoc(phrasesRef, {
           texte: propre,
           creeLe: serverTimestamp()
         });
         banque.push(propre);
-        inputPhrase.value = "";
-        ajusterTailleChamp();
-        afficherStatut("Ajouté !");
+        afficherStatut("Enregistré !");
         suivre("phrase_ajoutee");
       } catch (err) {
         afficherStatut("Erreur d'envoi.");
       } finally {
-        btnAjouter.disabled = false;
+        enCoursEnvoi.delete(cle);
       }
     });
 
