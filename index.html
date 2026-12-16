@@ -157,7 +157,7 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 56px 20px 20px;
+      padding: 56px 20px 76px;
       transition: color 0.15s ease;
     }
 
@@ -398,8 +398,8 @@
       display: flex;
       flex-direction: column;
       width: min(100%, 560px);
-      height: min(calc(100vh - 110px), 640px);
-      height: min(calc(100dvh - 110px), 640px);
+      height: min(calc(100vh - 140px), 640px);
+      height: min(calc(100dvh - 140px), 640px);
       background: var(--chat-bg);
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
@@ -429,13 +429,6 @@
       background: var(--pastille);
       box-shadow: 0 0 6px var(--pastille);
       flex: none;
-    }
-
-    #statut-ajout {
-      margin-left: auto;
-      font-size: 0.8rem;
-      font-weight: normal;
-      color: var(--bar-text);
     }
 
     #messages {
@@ -574,7 +567,7 @@
     }
 
     /* Zone de saisie, comme dans une fenêtre de conversation */
-    #ajout-container {
+    #form-chat {
       flex: none;
       display: flex;
       align-items: flex-end;
@@ -584,7 +577,7 @@
       border-top: 1px solid var(--panel-border);
     }
 
-    #nouvelle-phrase {
+    #message-chat {
       flex: 1 1 auto;
       min-width: 0;
       background-color: var(--input-bg);
@@ -604,16 +597,18 @@
       text-align: left;
     }
 
+    #message-chat:focus,
     #nouvelle-phrase:focus {
       border-color: var(--input-focus);
       box-shadow: 0 0 4px rgba(61,123,173,0.55);
     }
 
+    #message-chat::placeholder,
     #nouvelle-phrase::placeholder {
       color: var(--placeholder);
     }
 
-    #btn-ajouter {
+    #btn-envoyer {
       flex: none;
       padding: 6px 16px;
       font-size: 0.95rem;
@@ -622,12 +617,68 @@
       box-shadow: inset 0 0 0 1px var(--btn-inner), var(--pri-glow);
     }
 
-    #btn-ajouter:hover:not(:disabled) {
+    #btn-envoyer:hover:not(:disabled) {
       background: var(--g-pri-hover);
     }
 
-    #btn-ajouter:active:not(:disabled) {
+    #btn-envoyer:active:not(:disabled) {
       background: var(--g-pri-active);
+    }
+
+    /* Boîte "Ajouter une phrase" en bas à droite : un petit panneau de verre */
+    #ajout-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 5px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      box-shadow: var(--panel-shadow);
+      max-width: calc(100vw - 32px);
+    }
+
+    #nouvelle-phrase {
+      background-color: var(--input-bg);
+      color: var(--fg);
+      border: 1px solid var(--input-border);
+      border-top-color: #8e9099;
+      border-radius: 2px;
+      padding: 5px 8px;
+      font-size: 0.9rem;
+      line-height: 1.25;
+      width: 200px;
+      min-height: 29px;
+      max-height: 160px;
+      resize: none;
+      overflow-y: auto;
+      outline: none;
+      display: block;
+      text-align: left;
+    }
+
+    #btn-ajouter {
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    #statut-ajout {
+      position: fixed;
+      bottom: 62px;
+      right: 16px;
+      z-index: 3;
+      font-size: 0.85rem;
+      color: var(--fg);
+      text-shadow: 0 0 6px rgba(255,255,255,0.8);
+    }
+
+    body.dark #statut-ajout {
+      text-shadow: none;
     }
 
     /* Boutons Windows 7 : dégradé brillant, bordure fine, reflet intérieur */
@@ -670,14 +721,26 @@
 
     @media (max-width: 480px) {
       body {
-        padding: 50px 8px 8px;
+        padding: 50px 8px 74px;
       }
 
       #fenetre-chat {
-        height: calc(100vh - 62px);
-        height: calc(100dvh - 62px);
+        height: calc(100vh - 128px);
+        height: calc(100dvh - 128px);
       }
 
+      #ajout-container {
+        left: 16px;
+        max-width: none;
+      }
+
+      #nouvelle-phrase {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+      }
+
+      #message-chat,
       #nouvelle-phrase {
         font-size: 16px; /* évite le zoom automatique sur iPhone */
       }
@@ -721,19 +784,18 @@
         <div id="entete-chat">
           <span class="pastille" aria-hidden="true"></span>
           <span>hey yo respect!</span>
-          <span id="statut-ajout" role="status"></span>
         </div>
         <div id="messages" role="log" aria-live="polite"></div>
-        <form id="ajout-container">
+        <form id="form-chat">
           <textarea
-            id="nouvelle-phrase"
+            id="message-chat"
             rows="1"
             placeholder="Écris un message..."
             maxlength="150"
             autocomplete="off"
             enterkeyhint="send"
           ></textarea>
-          <button id="btn-ajouter" type="submit">Envoyer</button>
+          <button id="btn-envoyer" type="submit">Envoyer</button>
         </form>
       </section>
     </div>
@@ -750,6 +812,20 @@
         <button id="btn-recommencer" type="button">Recommencer</button>
       </div>
     </div>
+
+    <p id="statut-ajout" role="status"></p>
+
+    <form id="ajout-container">
+      <textarea
+        id="nouvelle-phrase"
+        rows="1"
+        placeholder="Ajouter une phrase..."
+        maxlength="150"
+        autocomplete="off"
+        enterkeyhint="enter"
+      ></textarea>
+      <button id="btn-ajouter" type="submit">Ajouter</button>
+    </form>
   </div>
 
   <div id="vue-secret">
@@ -870,18 +946,44 @@
     const champPhrase = document.getElementById("nouvelle-phrase");
 
     function ajusterTailleChamp() {
-      // La largeur est gérée par le CSS ; ici, seulement la hauteur (une ligne de plus à chaque Entrée)
+      const estMobile = window.innerWidth <= 480;
+      const largeurBase = estMobile ? 145 : 200;
+      const largeurMax = Math.min(420, window.innerWidth - 150);
+
       champPhrase.style.height = "auto";
-      const nouvelleHauteur = Math.min(120, Math.max(33, champPhrase.scrollHeight));
+
+      if (estMobile) {
+        // Sur cellulaire, la largeur est gérée par le CSS (toute la place disponible)
+        champPhrase.style.width = "";
+      } else {
+        champPhrase.style.width = largeurBase + "px";
+        const longueur = champPhrase.value.length;
+        if (longueur > 22) {
+          const extra = Math.min(largeurMax - largeurBase, (longueur - 22) * 5);
+          champPhrase.style.width = (largeurBase + extra) + "px";
+        }
+      }
+
+      const nouvelleHauteur = Math.min(160, Math.max(29, champPhrase.scrollHeight));
       champPhrase.style.height = nouvelleHauteur + "px";
     }
 
-    // Sur ordinateur : Entrée envoie, Maj+Entrée fait une nouvelle ligne.
+    // La boîte de la conversation grandit aussi (hauteur seulement)
+    const champChat = document.getElementById("message-chat");
+
+    function ajusterChat() {
+      champChat.style.height = "auto";
+      champChat.style.height = Math.min(120, Math.max(33, champChat.scrollHeight)) + "px";
+    }
+
+    champChat.addEventListener("input", ajusterChat);
+
+    // Conversation, sur ordinateur : Entrée envoie, Maj+Entrée fait une nouvelle ligne.
     // Sur cellulaire (écran tactile) : Entrée fait une nouvelle ligne, le bouton Envoyer envoie.
-    champPhrase.addEventListener("keydown", (e) => {
+    champChat.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia("(pointer: fine)").matches) {
         e.preventDefault();
-        document.getElementById("btn-ajouter").click();
+        document.getElementById("btn-envoyer").click();
       }
     });
 
@@ -1026,8 +1128,11 @@
     const mesLikes = new Set(JSON.parse(localStorage.getItem("heyyorespect_likes") || "[]"));
 
     const messagesEl = document.getElementById("messages");
+    const formChat = document.getElementById("form-chat");
+    const inputChat = document.getElementById("message-chat");
     const formAjout = document.getElementById("ajout-container");
     const inputPhrase = document.getElementById("nouvelle-phrase");
+    const btnAjouter = document.getElementById("btn-ajouter");
     const statutEl = document.getElementById("statut-ajout");
 
     // Phrases déjà dites par le site (pour qu'il préfère celles qu'on n'a pas encore vues)
@@ -1247,10 +1352,23 @@
       }, 2500);
     }
 
+    // Écrire dans la conversation : le message s'affiche et le site répond. Rien n'est enregistré.
+    formChat.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const texte = inputChat.value.trim();
+      if (!texte) return;
+
+      inputChat.value = "";
+      ajusterChat();
+      ajouterMessageMoi(texte);
+      repondre(ajouterEcriture(), texte);
+      suivre("message_envoye");
+    });
+
     // Mêmes liens refusés que dans les règles Firestore (qui restent la vraie protection)
     const LIEN_INTERDIT = /(https?:|www\.|\.(com|net|org|ru|xyz|io|cc|top|link|club|site|online|onion)\b)/i;
-    const enCoursEnvoi = new Set();
 
+    // La boîte "Ajouter une phrase" (en bas à droite) est la seule façon d'enregistrer une phrase
     formAjout.addEventListener("submit", async (e) => {
       e.preventDefault();
       const propre = inputPhrase.value.trim();
@@ -1261,33 +1379,28 @@
         return;
       }
 
-      // Le message apparaît tout de suite, et le site répond
-      inputPhrase.value = "";
-      ajusterTailleChamp();
-      ajouterMessageMoi(propre);
-      repondre(ajouterEcriture(), propre);
-      suivre("message_envoye");
-
-      // Ce que la personne écrit est enregistré dans la banque de phrases
-      const cle = propre.toLowerCase();
-      if (enCoursEnvoi.has(cle) || banque.some((p) => p.toLowerCase() === cle)) {
+      if (banque.some((p) => p.toLowerCase() === propre.toLowerCase())) {
         afficherStatut("Déjà dans la liste.");
+        inputPhrase.value = "";
+        ajusterTailleChamp();
         return;
       }
 
-      enCoursEnvoi.add(cle);
+      btnAjouter.disabled = true;
       try {
         await addDoc(phrasesRef, {
           texte: propre,
           creeLe: serverTimestamp()
         });
         banque.push(propre);
-        afficherStatut("Enregistré !");
+        inputPhrase.value = "";
+        ajusterTailleChamp();
+        afficherStatut("Ajouté !");
         suivre("phrase_ajoutee");
       } catch (err) {
         afficherStatut("Erreur d'envoi.");
       } finally {
-        enCoursEnvoi.delete(cle);
+        btnAjouter.disabled = false;
       }
     });
 
