@@ -87,6 +87,11 @@
   #hack{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.9);color:#7fe39a;font-size:clamp(12px,3.4vw,16px);padding:8vh 6vw;white-space:pre-wrap;line-height:1.7;text-shadow:0 0 6px rgba(120,255,160,.4);pointer-events:none;transition:opacity .6s}
   #scene.tear{animation:dechire .6s steps(1) 1}
   @keyframes dechire{0%{transform:none}10%{transform:translateX(-14px) skewX(3deg);filter:invert(1)}20%{transform:translateX(20px);filter:none}30%{transform:translateX(-6px) skewX(-4deg);filter:hue-rotate(90deg)}40%{transform:none;filter:none}60%{transform:translateY(6px);filter:invert(1) contrast(2)}70%{transform:none;filter:none}85%{transform:translateX(9px)}100%{transform:none}}
+  @keyframes balaie{from{top:-2px}to{top:100%}}
+  #balai{position:fixed;left:0;right:0;height:1px;background:rgba(255,255,255,.18);z-index:60;pointer-events:none;animation:balaie .9s linear 1 forwards}
+  #murmure{position:fixed;z-index:12;color:#fff;opacity:.07;font-size:.8rem;letter-spacing:.2em;pointer-events:none;transition:opacity 1.5s}
+  #centre.penche{transform:rotate(.5deg);transition:transform 1.8s}
+  #phrase.pale{opacity:.35;transition:opacity .6s}
   #popup{position:fixed;z-index:55;left:50%;top:50%;width:min(92vw,820px);height:min(78vh,540px);transform:translate(-50%,-50%);background:#000;border:1px solid #7fa88a;box-shadow:0 0 40px rgba(120,255,160,.25);display:flex;flex-direction:column;animation:apparait .5s steps(6) 1}
   #popup .barre{flex:0 0 auto;font-size:12px;color:#000;background:#7fa88a;padding:3px 8px;letter-spacing:.1em;display:flex;justify-content:space-between}
   #popup iframe{flex:1 1 auto;width:100%;border:0;background:#000}
@@ -186,7 +191,6 @@
 
 <div id="liens"></div>
 <div id="noir"></div>
-<div id="menu-games"><a id="lien-chat" href="/chat.html">Chat</a></div>
 
 <div id="ajout">
   <textarea id="nouvelle-phrase" rows="1" maxlength="150" placeholder="Ajouter une phrase..."></textarea>
@@ -321,7 +325,8 @@
     }
     return Array.from(set);
   }
-  const stage = ()=>Math.min(5, Math.floor(niveau/7));
+  const ni = ()=>niveau*.4;   // le temps passe lentement : tout monte à ~40 % de la vitesse
+  const stage = ()=>Math.min(5, Math.floor(ni()/7));
 
   function afficherPhrase(){
     const liste = window.hyrPhrases;
@@ -348,14 +353,14 @@
       if(caviarde){ sp.classList.add("redac"); sp.textContent = w; }
       else sp.textContent = w;
       sp.addEventListener("click", ()=>cliqueMot(sp, true, w));
-      if(Math.random() < Math.min(.3, niveau*.012)){ sp.classList.add("lm"); sp.addEventListener("click",()=>setTimeout(allerAlea,220)); }
+      if(Math.random() < Math.min(.3, ni()*.012)){ sp.classList.add("lm"); sp.addEventListener("click",()=>setTimeout(allerAlea,220)); }
       phraseEl.appendChild(sp);
       phraseEl.appendChild(document.createTextNode(" "));
     });
   }
 
   function creerMotFond(texte, sombre){
-    if(nbMotsFond>=Math.min(320,MAX_FOND_BASE+Math.max(0,niveau-20)*2)){ const v=fond.firstChild; if(v){v.remove();nbMotsFond--;} }
+    if(nbMotsFond>=Math.min(320,MAX_FOND_BASE+Math.max(0,ni()-20)*2)){ const v=fond.firstChild; if(v){v.remove();nbMotsFond--;} }
     const st = stage();
     const el = document.createElement("span");
     el.className = "mot nait";
@@ -388,7 +393,7 @@
     else { el.style.color="#fff"; }
 
     const mots = bagMots();
-    const n = Math.min(32, 2 + Math.floor(niveau*1.1));
+    const n = Math.min(32, 2 + Math.floor(ni()*1.1));
     for(let i=0;i<n;i++) creerMotFond(pick(mots), false);
     if(st>=3) for(let i=0;i<Math.min(4,st-1);i++) creerMotFond(Math.random()<.5?pick(clics):pick(MOTS_SOMBRES), true);
 
@@ -404,8 +409,28 @@
     declencher();
   }
 
+
+  // ---------- la couche subtile : des petits riens, dès le début ----------
+  const centreEl = document.getElementById("centre");
+  function subtil(){
+    const libre = [
+      ()=>{ document.title = pick([titreOrig+" ", titreOrig+" (2)", "tu es là", titreOrig.toLowerCase()]); setTimeout(()=>{document.title=titreOrig;}, rnd(4000,12000)); },
+      ()=>{ phraseEl.classList.add("pale"); setTimeout(()=>phraseEl.classList.remove("pale"), rnd(900,2200)); },
+      ()=>{ const o=btnGen.textContent; btnGen.textContent=pick(["Générer.","Générer ?","Générer encore","Générer…"]); setTimeout(()=>{btnGen.textContent=o;}, rnd(1200,2800)); },
+      ()=>{ const m=document.createElement("div"); m.id="murmure"; m.textContent=pick(["là","encore","tu es là","j'attends","oui","derrière","0417"]); const pos=posLibre(60,16); m.style.left=pos.x+"px"; m.style.top=pos.y+"px"; document.body.appendChild(m); setTimeout(()=>{m.style.opacity="0";},rnd(1200,2400)); setTimeout(()=>m.remove(),5000); },
+      ()=>{ const b=document.createElement("div"); b.id="balai"; document.body.appendChild(b); setTimeout(()=>b.remove(),1100); },
+      ()=>{ centreEl.classList.add("penche"); setTimeout(()=>centreEl.classList.remove("penche"), rnd(1500,3500)); },
+      ()=>{ document.body.style.filter="brightness(.8)"; setTimeout(()=>{document.body.style.filter="";},rnd(80,200)); },
+      ()=>{ document.body.style.cursor="wait"; setTimeout(()=>{document.body.style.cursor="";},rnd(500,1500)); },
+      ()=>{ try{ navigator.vibrate && navigator.vibrate(pick([25,[30,80,30]])); }catch(e){} },
+      ()=>{ log(pick(["fenêtre active : oui","pression détectée","la page a été ouverte "+Math.floor(rnd(2,40))+" fois","aucun mouvement","tu es encore là"])); },
+      ()=>{ const w=pick(bagMots()); const f=document.createElement("div"); f.textContent=w; f.style.cssText="position:fixed;z-index:3;color:#fff;opacity:.05;font-size:"+rnd(60,140)+"px;pointer-events:none;left:"+rnd(-5,60)+"vw;top:"+rnd(5,70)+"vh;white-space:nowrap"; document.body.appendChild(f); setTimeout(()=>f.remove(),rnd(1500,3500)); }
+    ];
+    pick(libre)();
+  }
+
   function avancerJournal(){
-    if(niveau<2) return;
+    if(niveau<5) return;
     if(stage()>=2 && Math.random()<.04){ log(pick(INDICES_LIBRES)); return; }
     log(ligneAlea());
   }
@@ -419,17 +444,18 @@
     afficherPhrase();
     const mot = String(derniere).split(/\s+/).map(w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"")).filter(Boolean);
     if(mot.length) s.mot = pick(mot);
-    if(niveau>=2){
-      const mots=bagMots(); const n=Math.min(12, 1+Math.floor(niveau*.6));
+    if(niveau>=4){
+      const mots=bagMots(); const n=Math.min(12, 1+Math.floor(ni()*.6));
       for(let i=0;i<n;i++) creerMotFond(pick(mots), false);
     }
+    if(Math.random() < Math.min(.55, .2+ni()*.02)) subtil();
     avancerJournal(); majLiens();
     if(stage()>=2) document.title = titreAlea();
     // parfois la phrase saute sur autre chose : une image, n'importe laquelle
-    if(Math.random() < Math.min(.42, .09 + niveau*.012)) imageSaut();
-    if(Math.random() < Math.min(.28, .03+niveau*.008)) deplacerBouton();
+    if(Math.random() < Math.min(.42, .02 + ni()*.012)) imageSaut();
+    if(Math.random() < Math.min(.28, .01+ni()*.008)) deplacerBouton();
     // parfois, c'est plus gros que ça
-    if(niveau>=12 && !evenementActif && Math.random() < Math.min(.06, niveau*.0015)) declencher(Math.random()<.5?"xp":"telephone");
+    if(ni()>=12 && !evenementActif && Math.random() < Math.min(.06, ni()*.0015)) declencher(Math.random()<.5?"xp":"telephone");
     else declencher();
   });
 
@@ -460,11 +486,11 @@
 
   let dernierEvt = "";
   function declencher(forcer){
-    if(!forcer && (evenementActif || niveau<3)) return;
-    if(!forcer && Math.random() > Math.min(.4, .03 + niveau*.007)) return;
+    if(!forcer && (evenementActif || ni()<3)) return;
+    if(!forcer && Math.random() > Math.min(.4, .03 + ni()*.007)) return;
     const tous = {terminal,dechirure,redemarrage,xp,telephone,image:flashImage,mirroir,pluie,gros,crash,bouton:()=>deplacerBouton(),faux,lien,dialogue,login:dialogueConnexion,page:()=>ouvrirPage()};
     let liste = [["terminal",.35],["dechirure",1.4],["image",1.6],["mirroir",.8],["pluie",.6],["gros",.9],["crash",.3],["bouton",1],["faux",.4],["lien",.9],["dialogue",.4],["login",.4],["page",.6]];
-    if(niveau>=12) liste.push(["redemarrage",.25],["xp",.3],["telephone",.3]);
+    if(ni()>=12) liste.push(["redemarrage",.25],["xp",.3],["telephone",.3]);
     let nom;
     if(forcer && tous[forcer]) nom = forcer;
     else {
@@ -538,10 +564,10 @@
   const MOTS_SOMBRES2 = ["derrière","encore","personne","dedans","en bas","écoute","reste","pourquoi","pas ici","trop près","il est là","sous le lit","respire","plus fort"];
 
   function muter(p){
-    const pm = Math.min(.92, niveau*.04);
+    const pm = Math.min(.92, ni()*.04);
     if(Math.random() > pm) return p;
     let mots = String(p).split(/\s+/).filter(Boolean);
-    const fois = niveau>18 && Math.random()<.5 ? 2 : 1;
+    const fois = ni()>18 && Math.random()<.5 ? 2 : 1;
     for(let k=0;k<fois;k++){
       const op = Math.floor(Math.random()*7);
       if(op===0){ const q=String(pick(window.hyrPhrases)).split(/\s+/); const a=Math.floor(Math.random()*(mots.length+1)); const b=Math.floor(Math.random()*q.length); mots = mots.slice(0,a).concat(q.slice(b)); }
@@ -1137,10 +1163,10 @@
   // la barre de liens grossit avec le niveau
   const liensEl=document.getElementById("liens");
   function majLiens(){
-    const cible=Math.min(9, Math.floor(niveau/2));
+    const cible=Math.min(9, Math.floor(ni()/2));
     while(liensEl.children.length<cible) liensEl.appendChild(lienAlea(Math.random()<.3?pick(bagMots()):undefined));
     while(liensEl.children.length>cible) liensEl.removeChild(liensEl.firstChild);
-    if(niveau>6 && Math.random()<.3 && liensEl.children.length){ liensEl.replaceChild(lienAlea(), pick(Array.from(liensEl.children))); }
+    if(ni()>6 && Math.random()<.3 && liensEl.children.length){ liensEl.replaceChild(lienAlea(), pick(Array.from(liensEl.children))); }
   }
   addEventListener("keydown",e=>{ if(e.key==="Escape") fermerPage(); });
 
@@ -1193,7 +1219,6 @@
       "xp":()=>ouvrirPage("ouverture"), "windows":()=>ouvrirPage("ouverture"), "bienvenue":()=>ouvrirPage("ouverture"),
       "backrooms":()=>ouvrirPage("bleu"), "bsod":()=>ouvrirPage("bleu"),
       "secret":()=>imageSaut({src:"secret.jpeg",legende:"secret.jpeg"}),
-      "chat":()=>{location.href="/chat.html";},
       "aide":()=>log("personne ne viendra"), "help":()=>log("personne ne viendra"), "merci":()=>log("de rien. reste."), "bonjour":()=>log("il t'a entendu"), "allo":()=>log("il t'a entendu"),
       "3 33":()=>ouvrirPage("bleu"), "silence":()=>redemarrage(), "pluie":()=>pluie(), "miroir":()=>mirroir(), "hey yo respect":()=>{ log("respect."); gros(); },
       "konami":()=>konami()
