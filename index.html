@@ -92,6 +92,25 @@
   #murmure{position:fixed;z-index:12;color:#fff;opacity:.07;font-size:.8rem;letter-spacing:.2em;pointer-events:none;transition:opacity 1.5s}
   #centre.penche{transform:rotate(.5deg);transition:transform 1.8s}
   #phrase.pale{opacity:.35;transition:opacity .6s}
+  #sms{position:fixed;inset:0;height:100dvh;z-index:88;background:#0c0f12;color:#e6e6e6;font-family:system-ui,sans-serif;display:flex;flex-direction:column;animation:apparait .5s steps(6) 1}
+  #sms .tete{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;background:#151a1f;border-bottom:1px solid #222}
+  #sms .av{width:38px;height:38px;border-radius:50%;background:#2a333b;display:flex;align-items:center;justify-content:center;font-weight:600;color:#9ab}
+  #sms .qui{flex:1;min-width:0}
+  #sms .nom{font-size:16px;font-weight:600}
+  #sms .etat{font-size:12px;color:#7c8c99;min-height:15px}
+  #sms .x{background:none;border:0;color:#556;font-size:22px;padding:4px 8px;cursor:pointer}
+  #sms .fil{flex:1 1 auto;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:7px}
+  #sms .b{max-width:78%;padding:9px 13px;border-radius:18px;font-size:15.5px;line-height:1.35;word-wrap:break-word;animation:apparait .25s steps(4) 1}
+  #sms .b.lui{align-self:flex-start;background:#222a31;border-bottom-left-radius:5px}
+  #sms .b.moi{align-self:flex-end;background:#1f5fae;border-bottom-right-radius:5px}
+  #sms .b.sys{align-self:center;background:none;color:#667;font-size:12.5px;font-style:italic}
+  #sms .b.ecrit{color:#7c8c99;letter-spacing:.2em}
+  #sms .choix{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 2px;justify-content:flex-end}
+  #sms .choix button{background:none;border:1px solid #1f5fae;color:#8ab8f0;border-radius:18px;padding:8px 14px;font:inherit;font-size:14.5px;cursor:pointer}
+  #sms .saisie{flex:0 0 auto;display:flex;gap:8px;padding:8px 12px 12px}
+  #sms .saisie input{flex:1;min-width:0;background:#151a1f;border:1px solid #2a333b;border-radius:20px;color:#e6e6e6;padding:10px 14px;font:inherit;font-size:15.5px;outline:none}
+  #sms .saisie button{background:#1f5fae;border:0;color:#fff;border-radius:20px;padding:0 16px;font:inherit;cursor:pointer}
+  #sms .saisie button:disabled,#sms .saisie input:disabled{opacity:.4}
   #popup{position:fixed;z-index:55;left:50%;top:50%;width:min(92vw,820px);height:min(78vh,540px);transform:translate(-50%,-50%);background:#000;border:1px solid #7fa88a;box-shadow:0 0 40px rgba(120,255,160,.25);display:flex;flex-direction:column;animation:apparait .5s steps(6) 1}
   #popup .barre{flex:0 0 auto;font-size:12px;color:#000;background:#7fa88a;padding:3px 8px;letter-spacing:.1em;display:flex;justify-content:space-between}
   #popup iframe{flex:1 1 auto;width:100%;border:0;background:#000}
@@ -556,7 +575,7 @@
     await attendre(500); n.style.opacity="0"; await attendre(700);
     log("session redémarrée");
   }
-  window.__fond = {get niveau(){return niveau;}, get stage(){return stage();}, evt: declencher, page: ouvrirPage, tenter:(n,m)=>{const c=trouverCompte(n); const x=tenterCompte(c,m); if(x.ok) gagner(c.id); return x;}, compte:gagner, oeuf: oeufTexte, mot: oeufMot, set: (n)=>{niveau=n; document.body.dataset.stage=String(stage());}, scene: scenePro, saut: imageSaut, ligne: ()=>ligneAlea(), muter: muter};
+  window.__fond = {get niveau(){return niveau;}, get stage(){return stage();}, evt: declencher, page: ouvrirPage, tenter:(n,m)=>{const c=trouverCompte(n); const x=tenterCompte(c,m); if(x.ok) gagner(c.id); return x;}, compte:gagner, oeuf: oeufTexte, mot: oeufMot, set: (n)=>{niveau=n; document.body.dataset.stage=String(stage());}, scene: scenePro, saut: imageSaut, ligne: ()=>ligneAlea(), muter: muter, histoire: histoire};
 
   // ================= variété infinie =================
   const hex = ()=>"0x"+Math.floor(Math.random()*0xffffff).toString(16).toUpperCase().padStart(6,"0");
@@ -860,9 +879,133 @@
     bo.addEventListener("pointermove",e=>{ if(!drag) return; bo.style.left=Math.max(4,Math.min(max+4,e.clientX-dep))+"px"; if(parseFloat(bo.style.left)>=max){ drag=false; fini("ok"); } });
     bo.addEventListener("pointerup",()=>{ drag=false; if(parseFloat(bo.style.left)<max){ bo.style.left="4px"; m.textContent=pick(["Code incorrect","Essaie encore","Il n'y a pas de code","Il t'a déjà reconnu"]); vib([60,40,60]); } });
     const timeout=setTimeout(()=>fini("tard"),40000);
-    await termine; clearTimeout(timeout);
+    const res=await termine; clearTimeout(timeout);
     vib([300,100,300]); o.textContent=""; o.style.background="#000"; await attendre(rnd(1400,2400));
-    o.remove(); await redemarrage();
+    o.remove();
+    if(res==="ok"){ await histoire(); await attendre(900); }
+    await redemarrage();
+  }
+
+
+  // ================= la conversation : une histoire qui continue d'une visite à l'autre =================
+  const HIST_CLE="heyyorespect_histoire";
+  const histLire=()=>{ try{return JSON.parse(localStorage.getItem(HIST_CLE))||{};}catch(e){return {};} };
+  const histEcrire=o=>{ try{localStorage.setItem(HIST_CLE,JSON.stringify(o));}catch(e){} };
+  const hhmm=()=>new Date().toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit",hour12:false}).replace(/\s*h\s*/,":").replace(/:$/,":00");
+  const HIST = {
+    c1:{m:[{nom:"Numéro inconnu"},"t'es là?","ok. ça marche.","je pensais pas que le téléphone allait fonctionner.","c'est quoi le dernier mot que t'as touché?",()=>"« "+(s.mot||"…")+" »","ah. celui-là."],
+        c:[["Qui es-tu?","qui"],["Comment t'as mon numéro?","numero"],["Je ferme ça","ferme"]]},
+    numero:{m:["j'ai pas ton numéro.","c'est toi qui m'as donné la page.","chaque clic, c'est un appel."],c:[["Qui es-tu?","qui"]]},
+    ferme:{m:["tu peux.","t'as déjà essayé?","ferme l'onglet. je t'attends au prochain clic."],c:[["Ok, j'arrête","fin_tot"],["…bon. continue.","qui"]]},
+    fin_tot:{m:["à bientôt."],fin:"c1"},
+    qui:{m:[{nom:"0417-B"},"j'ai un numéro. 0417-B.","j'étais ici avant toi. même écran, même bouton.","tu cliques, ça génère. t'as remarqué que les phrases sont pas écrites par une machine?"],
+         c:[["Elles viennent d'où?","phrases"],["C'est une blague?","blague"]]},
+    blague:{m:["j'aimerais ça.","regarde le journal en bas à gauche. il note tout.","il a noté que t'as hésité."],c:[["Elles viennent d'où?","phrases"]]},
+    phrases:{m:["chaque phrase, quelqu'un l'a laissée.","pas pour être drôle. pour qu'on la remarque.","moi j'ai laissé la mienne y'a longtemps.","personne l'a remarquée."],
+             c:[["Laquelle?","laquelle"],["Ça fait combien de temps?","temps"]]},
+    laquelle:{m:["je peux pas la dire. si je la dis, elle compte plus.",()=>"mais t'as passé proche. "+niveau+" clics."],c:[["Ça fait combien de temps?","temps"],["Qu'est-ce que tu veux?","marche"]]},
+    temps:{m:[()=>"pour toi il est "+hhmm()+".","pour moi il est toujours 3:33."],c:[["Qu'est-ce que tu veux?","marche"]]},
+    marche:{m:["j'ai besoin d'un service.","ajoute une phrase à la banque. une vraie. la tienne.","ça me laisse partir.","quelqu'un doit prendre ma place sur l'écran."],
+            c:[["Prendre ta place?","piege"],["Ok. Je le fais.","accord"],["Non.","refus"]]},
+    piege:{m:["y'a pas de piège.","…y'a un petit piège.","ta phrase va rester. longtemps. même quand t'auras oublié le site."],c:[["Ok.","accord"],["Non.","refus"]]},
+    refus:{m:["correct.","j'ai le temps.","mais je vais écrire quand même. de temps en temps."],fin:"c1r"},
+    accord:{m:["merci.","écris-la dans la case « Ajouter une phrase ». pas ici. là-bas, sur la page.","je vais vérifier."],fin:"c2"},
+    c1r:{m:[{nom:"0417-B"},"t'es revenu.","j'ai pas changé d'avis.","et toi?"],c:[["Toujours non.","refus2"],["…ok, d'accord.","accord"]]},
+    refus2:{m:["correct.","je serai là."],fin:"c1r"},
+    c2:{m:[{nom:"0417-B"},"t'es revenu.","j'ai pas encore vu ta phrase."],c:[["Je l'ai écrite.","ecrite"],["Pas encore.","pasencore"]]},
+    pasencore:{m:["prends ton temps.","…mais pas trop."],fin:"c2"},
+    ecrite:{m:["…je la vois.","c'est bizarre de lire quelqu'un d'autre que moi.","elle est bonne.","je pars. ne te retourne pas.",{sys:"0417-B a quitté la conversation"},{nom:"Numéro inconnu"}],fin:"c3"},
+    c3:{m:[{nom:"Numéro inconnu"},"t'es là?","je sais pas à qui j'écris.","j'ai trouvé un numéro dans le journal. 0417-B.","c'est toi?"],c:[["Oui.","c3oui"],["Plus maintenant.","c3non"]]},
+    c3oui:{m:["alors c'est vrai. y'a quelqu'un qui est parti.","ta phrase est sur mon écran.","elle est belle.","je vais en laisser une aussi."],fin:"c4"},
+    c3non:{m:["ok.","j'ai la même phrase sur mon écran que toi.","merci d'avoir répondu."],fin:"c4"},
+    c4:{m:[{nom:"Numéro inconnu"},"…","plus personne n'écrit.","c'est calme ici."],fin:"c4"}
+  };
+  // ce que tu peux écrire librement : il lit, il réagit, mais l'histoire continue
+  const REPONSES_LIBRES = [
+    [/(adresse|mot de passe|carte|nas\b|code postal|num[ée]ro de)/i, ["ne me dis pas ça.","n'écris jamais ça ici. ni ailleurs."]],
+    [/(allo|salut|bonjour|hey|yo\b|coucou)/i, ["salut.","j'espérais que t'écrives."]],
+    [/(qui|t.?es qui|c.?est qui)/i, ["0417-B. ou ce qu'il en reste."]],
+    [/(pourquoi)/i, ["c'est la bonne question."]],
+    [/(o[uù]\b|t.?es o[uù])/i, ["derrière la page."]],
+    [/(peur|effray|creepy|malaise)/i, ["normal.","moi aussi, au début."]],
+    [/(aide|help|au secours)/i, ["je peux pas t'aider d'ici.","toi, tu peux m'aider."]],
+    [/(nom|pr[ée]nom|comment tu t.?appelle)/i, ["je dis pas mon vrai nom. toi non plus. c'est mieux."]],
+    [/(tabarnak|c[âa]lisse|fuck|crisse|merde)/i, ["pas la peine.","je suis déjà là."]],
+    [/(haha|lol|mdr|ptdr)/i, ["ris pas trop fort.","…ça s'entend."]],
+    [/(non|nope|jamais)/i, ["ok.","je répète pas."]],
+    [/(oui|ouais|ok\b|d.?accord)/i, ["bien.","j'attends."]]
+  ];
+  const REPONSES_VIDE=["…","je lis.","continue.","j'ai vu.","oui.","hm.","je t'écoute."];
+
+  async function histoire(){
+    if(document.getElementById("sms")) return;
+    const sv=histLire(); let depart = HIST[sv.ch] ? sv.ch : "c1";
+    const o=document.createElement("div"); o.id="sms";
+    const tete=document.createElement("div"); tete.className="tete";
+    const av=document.createElement("div"); av.className="av"; av.textContent="?";
+    const qui=document.createElement("div"); qui.className="qui";
+    const nomEl=document.createElement("div"); nomEl.className="nom"; nomEl.textContent="Numéro inconnu";
+    const etat=document.createElement("div"); etat.className="etat"; etat.textContent="en ligne";
+    qui.append(nomEl,etat);
+    const x=document.createElement("button"); x.className="x"; x.type="button"; x.textContent="✕"; x.setAttribute("aria-label","fermer");
+    tete.append(av,qui,x);
+    const fil=document.createElement("div"); fil.className="fil";
+    const choix=document.createElement("div"); choix.className="choix";
+    const saisie=document.createElement("form"); saisie.className="saisie";
+    const champ=document.createElement("input"); champ.type="text"; champ.maxLength=120; champ.placeholder="Répondre…"; champ.autocomplete="off"; champ.setAttribute("enterkeyhint","send");
+    const env=document.createElement("button"); env.type="submit"; env.textContent="Envoyer";
+    saisie.append(champ,env);
+    o.append(tete,fil,choix,saisie); document.body.appendChild(o);
+    log("messagerie ouverte : "+nomEl.textContent);
+    let ferme=false, occupe=true, fermer;
+    const fini=new Promise(r=>{ fermer=r; });
+    x.addEventListener("click",()=>{ ferme=true; fermer(); });
+    const bas=()=>{ fil.scrollTop=fil.scrollHeight; };
+    const bulle=(txt,cl)=>{ const b=document.createElement("div"); b.className="b "+cl; b.textContent=txt; fil.appendChild(b); bas(); return b; };
+    const bloquer=v=>{ occupe=v; champ.disabled=v; env.disabled=v; choix.querySelectorAll("button").forEach(b=>b.disabled=v); };
+    async function dire(txt){
+      etat.textContent="écrit…"; const e=bulle("• • •","lui ecrit");
+      await attendre(Math.max(550,Math.min(2000,String(txt).length*45)));
+      e.remove(); bulle(txt,"lui"); etat.textContent="en ligne"; vib(35);
+    }
+    async function jouer(liste){
+      for(const m0 of liste){
+        if(ferme) return false;
+        const m=typeof m0==="function"?m0():m0;
+        if(typeof m==="object"){
+          if(m.nom){ nomEl.textContent=m.nom; av.textContent=m.nom.charAt(0); }
+          if(m.sys){ await attendre(900); bulle(m.sys,"sys"); }
+          continue;
+        }
+        await attendre(rnd(450,1000)); await dire(m);
+      }
+      return !ferme;
+    }
+    async function aller(id){
+      const n=HIST[id]; bloquer(true); choix.textContent="";
+      if(!(await jouer(n.m))) return;
+      if(n.fin){
+        histEcrire({ch:n.fin,vu:(sv.vu||0)+1});
+        await attendre(1400); etat.textContent="hors ligne"; await attendre(1800); fermer(); return;
+      }
+      (n.c||[]).forEach(([txt,suite])=>{
+        const b=document.createElement("button"); b.type="button"; b.textContent=txt;
+        b.addEventListener("click",async()=>{ if(occupe) return; bulle(txt,"moi"); await aller(suite); });
+        choix.appendChild(b);
+      });
+      bloquer(false);
+    }
+    saisie.addEventListener("submit",async e=>{
+      e.preventDefault(); const v=champ.value.trim(); if(!v||occupe) return;
+      champ.value=""; bulle(v,"moi"); bloquer(true);
+      await attendre(rnd(500,1000));
+      const hit=REPONSES_LIBRES.find(([re])=>re.test(v));
+      await jouer(hit? hit[1] : [pick(REPONSES_VIDE)]);
+      if(!ferme) bloquer(false);
+    });
+    aller(depart);
+    await fini;
+    o.remove();
   }
 
   // ================= le bouton Générer se promène (mais il est toujours là) =================
@@ -1224,7 +1367,7 @@
       "secret":()=>imageSaut({src:"secret.jpeg",legende:"secret.jpeg"}),
       "aide":()=>log("personne ne viendra"), "help":()=>log("personne ne viendra"), "merci":()=>log("de rien. reste."), "bonjour":()=>log("il t'a entendu"), "allo":()=>log("il t'a entendu"),
       "3 33":()=>ouvrirPage("bleu"), "silence":()=>redemarrage(), "pluie":()=>pluie(), "miroir":()=>mirroir(), "hey yo respect":()=>{ log("respect."); gros(); },
-      "konami":()=>konami()
+      "konami":()=>konami(), "allo":()=>histoire(), "sms":()=>histoire()
     };
     if(A[k]){ A[k](); return true; }
     return false;
