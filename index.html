@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .verrou .bas{margin-top:auto;padding:0 24px 18px;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
 .verrou .btn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:22px;padding:10px 20px;font-size:14px}
 .verrou .glisse{font-size:13px;opacity:.7}
-.pad{position:absolute;inset:0;background:rgba(5,8,16,.92);display:flex;flex-direction:column;align-items:center;padding-top:90px;z-index:5;animation:entre .2s}
+.pad{position:absolute;inset:0;background:#050810;display:flex;flex-direction:column;align-items:center;padding-top:90px;z-index:5;animation:entre .2s}
 .pad h2{font-weight:400;font-size:18px;margin:0 0 18px}
 .pts{display:flex;gap:16px;margin-bottom:12px;height:16px}
 .pts i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
@@ -1087,18 +1087,20 @@ function feuilleUrgence(){
 function ouvrirPad(v){
   let code="", pts=h("div",{class:"pts"},[0,1,2,3].map(()=>h("i"))), msg=h("div",{class:"msg"},"");
   const pad=h("div",{class:"pad"},h("h2",{},"Entre le code"),pts,msg);
+  msg.textContent="Indice : la date de naissance de Simon (jour + mois, ex. 0112). Elle est dans les Infos d'urgence.";
+  const btnU=h("button",{class:"btn",style:"margin-top:10px;font-size:13px",onclick:()=>{ trouver("urgence"); pad.append(feuilleUrgence()); }},"ℹ️ Voir les infos d'urgence");
   const maj=()=>[...pts.children].forEach((p,i)=>p.className=i<code.length?"p":"");
   const grille=h("div",{class:"grille"});
   const touche=t=>h("button",{onclick:()=>{ if(code.length>=4) return; code+=t; maj(); if(code.length===4) verif(); }},t);
   const verif=()=>{
     if(code===CODE_PIN){ S.debloque=true; trouver("pin"); sauver(); pad.remove(); retirer(v); pile.splice(pile.indexOf(v),1); theme(); setTimeout(()=>toast("Déverrouillé"),300); return; }
     S.essaisPin++; sauver(); vib([60,40,60]); pad.classList.remove("secoue"); void pad.offsetWidth; pad.classList.add("secoue");
-    msg.textContent = S.essaisPin>=3 ? "Code incorrect. Les infos d'urgence sont accessibles sans code (écran verrouillé)." : "Code incorrect.";
+    msg.textContent = S.essaisPin>=2 ? "Code incorrect. Simon est né le 8 décembre : jour + mois = 0812." : "Code incorrect. Indice : sa date de naissance (jour + mois), dans les Infos d'urgence.";
     code=""; maj();
   };
   ["1","2","3","4","5","6","7","8","9"].forEach(t=>grille.append(touche(t)));
   grille.append(h("button",{class:"vd",onclick:()=>pad.remove(),style:"font-size:14px"},"Annuler"),touche("0"),h("button",{class:"vd",onclick:()=>{ code=code.slice(0,-1); maj(); }},"⌫"));
-  pad.append(grille); v.append(pad);
+  pad.append(grille,btnU); v.append(pad);
 }
 
 // ---------- accueil ----------
