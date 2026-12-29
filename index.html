@@ -12,7 +12,7 @@
 </script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#000;color:#ddd;font-family:"Courier New",ui-monospace,monospace;overflow:hidden;-webkit-user-select:none;user-select:none}
+  html,body{position:fixed;inset:0;width:100%;height:100%;background:#000;color:#ddd;font-family:"Courier New",ui-monospace,monospace;overflow:hidden;-webkit-user-select:none;user-select:none}
   #scene{position:fixed;inset:0;overflow:hidden}
   #fond{position:absolute;inset:0;pointer-events:none;z-index:3}
   #vignette{position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.0) 100%);transition:background 1.5s}
@@ -22,22 +22,22 @@
 
   #menu-games{position:fixed;top:8px;left:8px;z-index:30}
   #btn-games{background:none;border:1px solid #333;color:#777;font:inherit;font-size:.8rem;padding:3px 10px;cursor:pointer}
-  #btn-games:hover{color:#ccc;border-color:#777}
+  @media (hover:hover){#btn-games:hover{color:#ccc;border-color:#777}}
   #liste-games{display:flex;flex-direction:column;margin-top:3px;min-width:150px;background:#0b0b0b;border:1px solid #333}
   #liste-games[hidden]{display:none}
   #liste-games a{color:#aaa;text-decoration:none;padding:5px 12px;font-size:.85rem}
-  #liste-games a:hover{background:#222;color:#fff}
+  @media (hover:hover){#liste-games a:hover{background:#222;color:#fff}}
 
   #centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;z-index:10;padding:20px;pointer-events:none}
   #phrase{max-width:min(90vw,34em);text-align:center;font-size:clamp(1.3rem,4.5vw,2.4rem);line-height:1.35;color:#eee;pointer-events:auto;text-shadow:0 0 12px rgba(255,255,255,.15)}
   .m{cursor:pointer;display:inline-block;margin:0 .14em;transition:color .2s,text-shadow .2s}
-  .m:hover{color:#fff;text-shadow:0 0 14px #fff}
+  @media (hover:hover){.m:hover{color:#fff;text-shadow:0 0 14px #fff}}
   #btn-generer{pointer-events:auto;background:#000;color:#ccc;border:1px solid #555;font:inherit;font-size:1rem;letter-spacing:.2em;text-transform:uppercase;padding:9px 26px;cursor:pointer}
-  #btn-generer:hover{background:#ddd;color:#000}
+  @media (hover:hover){#btn-generer:hover{background:#ddd;color:#000}}
 
   .mot{position:absolute;white-space:nowrap;cursor:pointer;z-index:2;will-change:transform,opacity;
     animation:derive var(--d) ease-in-out infinite alternate;transition:color .3s}
-  .mot:hover{color:#fff!important}
+  @media (hover:hover){.mot:hover{color:#fff!important}}
   @keyframes derive{from{transform:translate(0,0) rotate(var(--r))}to{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--r) + var(--dr)))}}
   .mot.nait{animation:nait .8s ease-out,derive var(--d) ease-in-out .8s infinite alternate}
   @keyframes nait{from{opacity:0;filter:blur(8px)}}
@@ -46,7 +46,7 @@
   #ajout:hover,#ajout:focus-within{opacity:1}
   #nouvelle-phrase{width:100%;resize:none;background:#000;color:#ccc;border:1px solid #444;font:inherit;font-size:16px;padding:6px;outline:none;-webkit-user-select:text;user-select:text;min-height:2.4em;max-height:30vh}
   #btn-ajouter{width:100%;margin-top:4px;background:#000;color:#999;border:1px solid #444;font:inherit;font-size:.85rem;padding:4px;cursor:pointer}
-  #btn-ajouter:hover{color:#fff;border-color:#999}
+  @media (hover:hover){#btn-ajouter:hover{color:#fff;border-color:#999}}
   #statut-ajout{min-height:1.2em;font-size:.8rem;color:#999;margin-top:3px}
 
   /* ---- journal de surveillance ---- */
@@ -56,7 +56,7 @@
   #entete{position:fixed;top:8px;right:10px;z-index:35;font-size:11px;color:#7fa88a;opacity:0;transition:opacity 2s;text-align:right;pointer-events:none;letter-spacing:.08em}
   .cache{color:#000;background:#9a9a9a}
   .redac{background:#bbb;color:#bbb!important;border-radius:1px}
-  .redac:hover{background:#eee}
+  @media (hover:hover){.redac:hover{background:#eee}}
 
   body[data-stage="1"] #journal,body[data-stage="1"] #entete,
   body[data-stage="2"] #journal,body[data-stage="2"] #entete,
@@ -318,12 +318,7 @@
     if(st>=3) for(let i=0;i<Math.min(4,st-1);i++) creerMotFond(Math.random()<.5?pick(clics):pick(MOTS_SOMBRES), true);
 
     // le journal commence à parler au 2e clic
-    if(niveau>=2){
-      const r = REPLIQUES[Math.min(idxRep, REPLIQUES.length-1)];
-      log(r[1](s));
-      idxRep = Math.min(idxRep+1, REPLIQUES.length-1);
-      if(idxRep>=REPLIQUES.length-1) idxRep = 3 + Math.floor(Math.random()*(REPLIQUES.length-3));
-    }
+    avancerJournal();
     if(st>=2) document.title = pick(["…","hey yo respect!","tu es encore là?","▒▒▒▒▒","archive 0417-B"]);
     if(st>=4 && !window.__indice){
       window.__indice = true;
@@ -334,12 +329,34 @@
     declencher();
   }
 
+  function avancerJournal(){
+    if(niveau<2) return;
+    const r = REPLIQUES[Math.min(idxRep, REPLIQUES.length-1)];
+    log(r[1](s));
+    idxRep = Math.min(idxRep+1, REPLIQUES.length-1);
+    if(idxRep>=REPLIQUES.length-1) idxRep = 3 + Math.floor(Math.random()*(REPLIQUES.length-3));
+  }
+
   document.getElementById("btn-generer").addEventListener("click", ()=>{
+    niveau++;
     suivre("generer",{niveau:niveau});
+    document.body.dataset.stage = String(stage());
     afficherPhrase();
-    if(stage()>=2){ const mots=bagMots(); for(let i=0;i<5;i++) creerMotFond(pick(mots), false); }
-    if(stage()>=2 && Math.random()<.15) declencher();
-    if(stage()>=3 && Math.random()<.5) log(pick(["tu as demandé une autre phrase","cette phrase n'a pas été écrite par un visiteur","génération impossible, lecture d'un fichier existant"]));
+    const mot = String(derniere).split(/\s+/).map(w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"")).filter(Boolean);
+    if(mot.length) s.mot = pick(mot);
+    if(niveau>=2){
+      const mots=bagMots(); const n=Math.min(12, 1+Math.floor(niveau*.6));
+      for(let i=0;i<n;i++) creerMotFond(pick(mots), false);
+    }
+    avancerJournal();
+    if(stage()>=2) document.title = pick(["…","hey yo respect!","tu es encore là?","▒▒▒▒▒","archive 0417-B"]);
+    declencher();
+  });
+
+  // toucher la phrase n'importe où (même entre les mots) compte comme toucher un mot
+  phraseEl.addEventListener("click",(e)=>{
+    if(e.target.classList && e.target.classList.contains("m")) return;
+    const ms=phraseEl.querySelectorAll(".m"); if(ms.length) pick(Array.from(ms)).click();
   });
 
   // coupures noires brèves, et la page "respire" : tout disparaît un instant
