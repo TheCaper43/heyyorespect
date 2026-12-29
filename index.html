@@ -413,6 +413,7 @@
 
   function avancerJournal(){
     if(niveau<2) return;
+    if(stage()>=2 && Math.random()<.04){ log(pick(INDICES_LIBRES)); return; }
     log(ligneAlea());
   }
 
@@ -537,7 +538,7 @@
     await attendre(500); n.style.opacity="0"; await attendre(700);
     log("session redémarrée");
   }
-  window.__fond = {get niveau(){return niveau;}, get stage(){return stage();}, evt: declencher, page: ouvrirPage, oeuf: oeufTexte, mot: oeufMot, set: (n)=>{niveau=n; document.body.dataset.stage=String(stage());}, scene: scenePro, saut: imageSaut, ligne: ()=>ligneAlea(), muter: muter};
+  window.__fond = {get niveau(){return niveau;}, get stage(){return stage();}, evt: declencher, page: ouvrirPage, tenter:(n,m)=>{const c=trouverCompte(n); const x=tenterCompte(c,m); if(x.ok) gagner(c.id); return x;}, compte:gagner, oeuf: oeufTexte, mot: oeufMot, set: (n)=>{niveau=n; document.body.dataset.stage=String(stage());}, scene: scenePro, saut: imageSaut, ligne: ()=>ligneAlea(), muter: muter};
 
   // ================= variété infinie =================
   const hex = ()=>"0x"+Math.floor(Math.random()*0xffffff).toString(16).toUpperCase().padStart(6,"0");
@@ -946,6 +947,59 @@
   }
   function note(parent){ const n=document.createElement("div"); n.className="note"; n.textContent="(rien de ce que tu écris ici n'est enregistré ni envoyé)"; parent.appendChild(n); }
 
+
+  // ---------- les comptes : chacun a un vrai mot de passe, avec des indices très rares ----------
+  const COMPTES = ()=>[
+    {id:"invite", nom:"invité", mdp:"bonjour",  ico:"☺", indice:"dis-lui ce qu'on dit à quelqu'un qui arrive"},
+    {id:"0417",   nom:"0417-b", mdp:"0417",     ico:"☗", indice:"son mot de passe, c'est son numéro"},
+    {id:"toi",    nom:"toi",    mdp:"derriere", ico:"?", indice:"il se tient derrière. pas un mot de plus"}
+  ];
+  let trouves = {}; try{ trouves=JSON.parse(localStorage.getItem("heyyorespect_trouvailles")||"{}"); }catch(e){}
+  function marquer(id){ trouves[id]=1; try{ localStorage.setItem("heyyorespect_trouvailles",JSON.stringify(trouves)); }catch(e){} }
+  const INDICES_LIBRES = [
+    "le compte « invité » répond au premier mot qu'on dit",
+    "« 0417-b » : son mot de passe est son numéro",
+    "le compte « toi » n'a pas de mot de passe. il a un endroit",
+    "quelqu'un a laissé la session « invité » ouverte une nuit",
+    "essaie d'écrire 0417 dans la boîte du bas"
+  ];
+  const ECHECS = ["Mot de passe incorrect.","Ce compte est déjà ouvert sur un autre appareil.","Authentification refusée. Cette session existe déjà.","Tu n'as jamais eu de mot de passe.","Tu es déjà connecté(e). Regarde derrière."];
+  function trouverCompte(nom){ const n=norm(nom); return COMPTES().find(c=>norm(c.nom)===n); }
+  // retourne {ok:true} ou {ok:false,msg}
+  function tenterCompte(compte, mdp){
+    if(compte && norm(mdp)===norm(compte.mdp)) return {ok:true};
+    if(compte && Math.random()<.2) return {ok:false, msg:"Mot de passe incorrect. Indice : "+compte.indice+"."};
+    if(!compte) return {ok:false, msg:pick(["L'utilisateur n'existe pas. Il existait.","Aucun compte à ce nom. Pas encore."])};
+    return {ok:false, msg:pick(ECHECS)};
+  }
+  // tempête d'images : après une connexion réussie, tout s'emballe
+  async function tempete(n){
+    vib([100,50,100,50,300]); scene.classList.add("tear"); setTimeout(()=>scene.classList.remove("tear"),700);
+    const vivants=[];
+    log("chargement de la galerie ... 1/"+n);
+    for(let i=0;i<n;i++){
+      const im=new Image(); im.className="flash"; im.style.zIndex=95; im.onerror=()=>im.remove(); im.src=sourceImage();
+      const grand=Math.random()<.2; const w=grand ? Math.max(innerWidth,innerHeight)*rnd(.7,1.1) : rnd(110,340);
+      im.style.width=w+"px"; im.style.left=rnd(-w*.2,innerWidth-w*.8)+"px"; im.style.top=rnd(-w*.1,innerHeight-w*.6)+"px";
+      if(Math.random()<.3) im.style.filter="invert(1) contrast(1.3)";
+      if(Math.random()<.2) im.style.transform="rotate("+rnd(-25,25)+"deg)";
+      document.body.appendChild(im); vivants.push(im);
+      setTimeout(()=>im.remove(), rnd(500,2600));
+      if(i%6===5) log("chargement de la galerie ... "+(i+1)+"/"+n);
+      await attendre(rnd(90,300));
+    }
+    await attendre(1600); vivants.forEach(x=>x.remove());
+  }
+  async function gagner(id){
+    marquer(id); fermerPage(); suivre("compte_debloque",{id:id});
+    log("session ouverte");
+    await tempete(id==="toi" ? 34 : 18);
+    if(id==="invite"){ imageSaut({src:"secret.jpeg",legende:"0417"}); setTimeout(()=>log("le compte « 0417-b » : son mot de passe est son numéro"),4500); }
+    else if(id==="0417"){ ouvrirPage("journal"); }
+    else if(id==="toi"){ log("il t'attendait."); await gros(); await mirroir(); await redemarrage(); }
+    else { log("« "+id+" » : session ouverte"); pluie(); }
+  }
+
   function construireConnexion(fermer){
     const f=document.createElement("div"); f.className="fen";
     const tt=document.createElement("div"); tt.className="tit"; tt.innerHTML="<span>Connexion à heyyorespect.ca</span>";
@@ -959,10 +1013,12 @@
     const ok=document.createElement("button"); ok.textContent="OK"; const an=document.createElement("button"); an.textContent="Annuler"; bt.append(ok,an);
     f.append(tt,c,bt);
     const st=c.querySelector(".statut"); let essais=0;
+    const champs=c.querySelectorAll("input"); 
     ok.addEventListener("click",()=>{ essais++;
-      st.textContent = pick(["Authentification refusée. Cette session existe déjà.","Ce compte est utilisé ailleurs.","Mot de passe incorrect. Indice : « "+(s.mot||pick(bagMots()))+" »","L'utilisateur n'existe pas. Il existait."]);
-      vib([60,40,60]);
-      if(essais>=3){ setTimeout(()=>{ fermer(); if(Math.random()<.6) allerAlea(); },700); }
+      const res=tenterCompte(trouverCompte(champs[0].value), champs[1].value);
+      if(res.ok){ st.style.color="#060"; st.textContent="Session ouverte."; setTimeout(()=>{ fermer(); gagner(trouverCompte(champs[0].value).id); },500); return; }
+      st.style.color="#a00"; st.textContent=res.msg; vib([60,40,60]);
+      if(essais>=4){ setTimeout(()=>{ fermer(); if(Math.random()<.6) allerAlea(); },700); }
     });
     an.addEventListener("click",()=>{ fermer(); if(Math.random()<.4) allerAlea(); });
     return f;
@@ -975,18 +1031,21 @@
       d.innerHTML="<h2>Pour commencer, clique sur ton nom d'utilisateur</h2>";
       const liste=document.createElement("div"); liste.className="liste";
       const msg=document.createElement("div"); msg.className="msg";
-      const noms=[["invité","☺"],[code().toLowerCase(),"☗"],[mot,"✦"],["toi","?"]].slice(0,3+Math.floor(Math.random()*2));
-      for(const [nom,ico] of noms){
+      const comptes=COMPTES();
+      if(s.mot && Math.random()<.5) comptes.push({id:"mot:"+norm(s.mot),nom:s.mot,mdp:s.mot,ico:"✦",indice:"tu viens de le cliquer"});
+      for(const c of comptes){
         const ti=document.createElement("div"); ti.className="tuile";
-        const av=document.createElement("div"); av.className="av"; av.textContent=ico;
-        const col=document.createElement("div"); const nm=document.createElement("div"); nm.className="nom"; nm.textContent=nom;
+        const av=document.createElement("div"); av.className="av"; av.textContent=trouves[c.id]?"✓":c.ico;
+        const col=document.createElement("div"); const nm=document.createElement("div"); nm.className="nom"; nm.textContent=c.nom;
         const mdp=document.createElement("div"); mdp.className="mdp"; const inp=document.createElement("input"); inp.type="password"; inp.placeholder="mot de passe"; inp.autocomplete="off"; const go=document.createElement("button"); go.textContent="→"; mdp.append(inp,go);
         col.append(nm,mdp); ti.append(av,col); liste.appendChild(ti);
         let essais=0;
         ti.addEventListener("click",()=>{ liste.querySelectorAll(".tuile").forEach(x=>x.classList.remove("on")); ti.classList.add("on"); });
         const tenter=(e)=>{ e.stopPropagation(); essais++;
-          msg.textContent=pick(["Mot de passe incorrect.","Indice : « "+mot+" »","Ce compte est déjà ouvert sur un autre appareil.","« "+nom+" » n'accepte pas de visiteurs.","Tu n'as jamais eu de mot de passe.","Tu es déjà connecté(e). Regarde derrière."]); vib([50,30,50]);
-          if(essais>=3){ essais=0; msg.textContent="Connexion... "; setTimeout(allerAlea,900); } };
+          const res=tenterCompte(c, inp.value);
+          if(res.ok){ msg.textContent="Ouverture de la session..."; setTimeout(()=>gagner(c.id),700); return; }
+          msg.textContent=res.msg; vib([50,30,50]);
+          if(essais>=4){ essais=0; msg.textContent="Connexion... "; setTimeout(allerAlea,900); } };
         go.addEventListener("click",tenter); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") tenter(e); });
         inp.addEventListener("click",e=>e.stopPropagation());
       }
@@ -1021,8 +1080,14 @@
         const r=document.createElement("div"); r.className="fichier"; const a=document.createElement("a"); a.textContent=nom; a.href="#";
         a.addEventListener("click",e=>{ e.preventDefault(); montrerImagePage(d,nom); }); r.appendChild(a); const sz=document.createElement("span"); sz.style.opacity=".6"; sz.textContent=Math.floor(rnd(40,900))+" Ko"; r.appendChild(sz); d.appendChild(r);
       }
-      for(const nom of ["journal.txt","connexion.exe","LISEZMOI.txt"]){ const r=document.createElement("div"); r.className="fichier"; r.appendChild(lienAlea(nom)); d.appendChild(r); }
+      for(const nom of ["journal.txt","connexion.exe",(Math.random()<.18?pick(["bonjour.txt","0417.txt","derrière.txt","ne_pas_ouvrir.txt"]):"LISEZMOI.txt")]){ const r=document.createElement("div"); r.className="fichier"; r.appendChild(lienAlea(nom)); d.appendChild(r); }
       const jr=document.createElement("div"); jr.className="fichier"; const aj=document.createElement("a"); aj.textContent="jeux\\"+pick(JEUX)[1]+".exe"; aj.href="#"; aj.addEventListener("click",e=>{e.preventDefault(); location.href=pick(JEUX)[0];}); jr.appendChild(aj); d.appendChild(jr);
+      connexes(d); return d;
+    }
+    if(type==="journal"){
+      const d=document.createElement("div"); d.className="texte";
+      const L=["JOURNAL 0417-B — copie non autorisée","","jour 1 : le site s'est ouvert tout seul. personne ne l'avait demandé.","jour 3 : les phrases ne viennent pas toutes de nous.","jour 9 : quelqu'un clique sur les mêmes mots que moi, une seconde plus tôt.","jour 12 : j'ai essayé de fermer la page. elle était déjà fermée.","jour 15 : le bouton Générer n'a jamais été à moi.","jour 20 : si tu lis ça, tu as trouvé le bon compte.","jour 20 : ne le dis à personne. il lit aussi par-dessus ton épaule.","","dernier jour : il reste un compte. « toi ».","dernier jour : il n'a pas de mot de passe. il a un endroit.","dernier jour : l'endroit où il se tient."];
+      for(const l of L){ const e=document.createElement("div"); e.textContent=l; if(!l) e.style.height="1em"; d.appendChild(e); }
       connexes(d); return d;
     }
     // texte
@@ -1117,7 +1182,7 @@
   function oeufTexte(brut){
     const k=norm(brut);
     const A={
-      "0417":()=>ouvrirPage("dossier"), "0417 b":()=>ouvrirPage("dossier"), "0417b":()=>ouvrirPage("dossier"),
+      "0417":()=>ouvrirPage("dossier"), "0417 b":()=>ouvrirPage("dossier"), "journal":()=>ouvrirPage("journal"), "0417b":()=>ouvrirPage("dossier"),
       "xp":()=>ouvrirPage("ouverture"), "windows":()=>ouvrirPage("ouverture"), "bienvenue":()=>ouvrirPage("ouverture"),
       "backrooms":()=>ouvrirPage("bleu"), "bsod":()=>ouvrirPage("bleu"),
       "secret":()=>imageSaut({src:"secret.jpeg",legende:"secret.jpeg"}),
@@ -1167,7 +1232,7 @@
   }, 900);
 
   // quelques indices pour ceux qui ouvrent la console
-  try{ console.log("%c0417-B","color:#7fa88a;font:20px monospace"); console.log("indice : essaie d'écrire 0417 dans la boîte du bas."); }catch(e){}
+  try{ console.log("%c0417-B","color:#7fa88a;font:20px monospace"); console.log("indice : essaie d'écrire 0417 dans la boîte du bas."); console.log("comptes : invité, 0417-b, toi"); }catch(e){}
 
   // menu
   const bg=document.getElementById("btn-games"), lg=document.getElementById("liste-games");
