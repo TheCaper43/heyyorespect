@@ -1,332 +1,131 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>hey yo respect! - Course d'hiver</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>hey yo respect!</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-K7ZNGR0PZP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date()); gtag('config', 'G-K7ZNGR0PZP');
+</script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;color:#ddd;font-family:"Courier New",ui-monospace,monospace;overflow:hidden;-webkit-user-select:none;user-select:none}
+  #scene{position:fixed;inset:0;overflow:hidden}
+  #fond{position:absolute;inset:0;pointer-events:none;z-index:3}
+  #vignette{position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.0) 100%);transition:background 1.5s}
+  #grain{position:absolute;inset:-50%;pointer-events:none;z-index:5;opacity:0;transition:opacity 2s;
+    background-image:repeating-radial-gradient(circle at 17% 32%,rgba(255,255,255,.07) 0 1px,transparent 1px 3px);animation:grain .4s steps(4) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
 
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K7ZNGR0PZP"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-K7ZNGR0PZP');
-  </script>
+  #menu-games{position:fixed;top:8px;left:8px;z-index:30}
+  #btn-games{background:none;border:1px solid #333;color:#777;font:inherit;font-size:.8rem;padding:3px 10px;cursor:pointer}
+  #btn-games:hover{color:#ccc;border-color:#777}
+  #liste-games{display:flex;flex-direction:column;margin-top:3px;min-width:150px;background:#0b0b0b;border:1px solid #333}
+  #liste-games[hidden]{display:none}
+  #liste-games a{color:#aaa;text-decoration:none;padding:5px 12px;font-size:.85rem}
+  #liste-games a:hover{background:#222;color:#fff}
 
-  <style>
-    :root {
-      --bar-text: #dcebfa;
-      --bar-border: #3a6291;
-      --g-bar: linear-gradient(180deg, rgba(70,110,160,0.85) 0%, rgba(30,58,96,0.96) 49%, rgba(18,42,76,0.98) 50%, rgba(26,52,88,0.98) 100%);
-      --g-btn: linear-gradient(180deg, #3b5a80 0%, #2d4768 49%, #233b5a 50%, #2a4467 100%);
-      --g-btn-hover: linear-gradient(180deg, #4f78a8 0%, #3f6794 49%, #335a88 50%, #3d6a9c 100%);
-      --g-btn-active: linear-gradient(180deg, #2a4d78 0%, #1f3d63 49%, #183257 50%, #1d4170 100%);
-      --g-pri: linear-gradient(180deg, #5b9bd9 0%, #3b7fc4 49%, #2c6aae 50%, #3f84c9 100%);
-      --g-pri-hover: linear-gradient(180deg, #70b0ee 0%, #4a90d6 49%, #3a7cc0 50%, #4f97db 100%);
-      --btn-border: #8fbbe6;
-      --menu-bg: #10243f;
-      --menu-hl: linear-gradient(180deg, #3b6aa0 0%, #2c527f 100%);
-    }
+  #centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;z-index:10;padding:20px;pointer-events:none}
+  #phrase{max-width:min(90vw,34em);text-align:center;font-size:clamp(1.3rem,4.5vw,2.4rem);line-height:1.35;color:#eee;pointer-events:auto;text-shadow:0 0 12px rgba(255,255,255,.15)}
+  .m{cursor:pointer;display:inline-block;margin:0 .14em;transition:color .2s,text-shadow .2s}
+  .m:hover{color:#fff;text-shadow:0 0 14px #fff}
+  #btn-generer{pointer-events:auto;background:#000;color:#ccc;border:1px solid #555;font:inherit;font-size:1rem;letter-spacing:.2em;text-transform:uppercase;padding:9px 26px;cursor:pointer}
+  #btn-generer:hover{background:#ddd;color:#000}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Segoe UI", "Segoe UI Variable", Tahoma, "Noto Sans", "DejaVu Sans", Arial, sans-serif;
-    }
+  .mot{position:absolute;white-space:nowrap;cursor:pointer;z-index:2;will-change:transform,opacity;
+    animation:derive var(--d) ease-in-out infinite alternate;transition:color .3s}
+  .mot:hover{color:#fff!important}
+  @keyframes derive{from{transform:translate(0,0) rotate(var(--r))}to{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--r) + var(--dr)))}}
+  .mot.nait{animation:nait .8s ease-out,derive var(--d) ease-in-out .8s infinite alternate}
+  @keyframes nait{from{opacity:0;filter:blur(8px)}}
 
-    html, body {
-      background: #0b1422;
-      color: #eaf3fc;
-      min-height: 100vh;
-    }
+  #ajout{position:fixed;right:10px;bottom:10px;z-index:40;width:min(250px,60vw);opacity:.55;transition:opacity .3s}
+  #ajout:hover,#ajout:focus-within{opacity:1}
+  #nouvelle-phrase{width:100%;resize:none;background:#000;color:#ccc;border:1px solid #444;font:inherit;font-size:16px;padding:6px;outline:none;-webkit-user-select:text;user-select:text;min-height:2.4em;max-height:30vh}
+  #btn-ajouter{width:100%;margin-top:4px;background:#000;color:#999;border:1px solid #444;font:inherit;font-size:.85rem;padding:4px;cursor:pointer}
+  #btn-ajouter:hover{color:#fff;border-color:#999}
+  #statut-ajout{min-height:1.2em;font-size:.8rem;color:#999;margin-top:3px}
 
-    body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 46px 8px 12px;
-      -webkit-user-select: none;
-      user-select: none;
-    }
+  /* ---- journal de surveillance ---- */
+  #journal{position:fixed;left:10px;bottom:10px;z-index:35;max-width:min(60vw,26em);font-size:11px;line-height:1.5;color:#7fa88a;opacity:.0;transition:opacity 2s;pointer-events:none;text-shadow:0 0 6px rgba(120,255,160,.25)}
+  #journal div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #journal .vieux{opacity:.45}
+  #entete{position:fixed;top:8px;right:10px;z-index:35;font-size:11px;color:#7fa88a;opacity:0;transition:opacity 2s;text-align:right;pointer-events:none;letter-spacing:.08em}
+  .cache{color:#000;background:#9a9a9a}
+  .redac{background:#bbb;color:#bbb!important;border-radius:1px}
+  .redac:hover{background:#eee}
 
-    #barre {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 38px;
-      z-index: 20;
-      background: var(--g-bar);
-      border-bottom: 1px solid var(--bar-border);
-      box-shadow: 0 1px 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25);
-    }
+  body[data-stage="1"] #journal,body[data-stage="1"] #entete,
+  body[data-stage="2"] #journal,body[data-stage="2"] #entete,
+  body[data-stage="3"] #journal,body[data-stage="3"] #entete,
+  body[data-stage="4"] #journal,body[data-stage="4"] #entete,
+  body[data-stage="5"] #journal,body[data-stage="5"] #entete{opacity:.9}
+  body[data-stage="1"] .mot{color:#6f7a72!important}
+  body[data-stage="2"] #grain,body[data-stage="3"] #grain,body[data-stage="4"] #grain,body[data-stage="5"] #grain{opacity:1}
+  body[data-stage="2"] #vignette{background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.85) 100%)}
+  body[data-stage="3"] #vignette{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,8,4,.92) 100%)}
+  body[data-stage="4"] #vignette,body[data-stage="5"] #vignette{background:radial-gradient(ellipse at center,transparent 20%,rgba(0,10,6,.97) 100%)}
+  body[data-stage="3"] #scene{animation:clignote 7s infinite}
+  body[data-stage="4"] #scene{animation:clignote 4s infinite}
+  body[data-stage="5"] #scene{animation:clignote 2.2s infinite}
+  @keyframes clignote{0%,90%,100%{opacity:1}91%{opacity:.4}92%{opacity:1}94%{opacity:.08}95%{opacity:1}}
+  body[data-stage="4"] #phrase,body[data-stage="5"] #phrase{color:#b8d8c0;text-shadow:0 0 10px rgba(120,255,160,.35)}
+  body[data-stage="5"] #phrase{animation:tremble .22s infinite}
+  @keyframes tremble{0%{transform:translate(0,0)}25%{transform:translate(1px,0)}50%{transform:translate(-1px,1px)}75%{transform:translate(0,-1px)}100%{transform:translate(0,0)}}
+  body[data-stage="3"] #btn-generer,body[data-stage="4"] #btn-generer,body[data-stage="5"] #btn-generer{color:#7fa88a;border-color:#2f4a38}
+  body[data-stage="5"] *{cursor:crosshair}
 
-    #menu-games {
-      position: fixed;
-      top: 5px;
-      left: 8px;
-      z-index: 30;
-    }
-
-    #top-bar {
-      position: fixed;
-      top: 5px;
-      right: 8px;
-      z-index: 30;
-      display: flex;
-      gap: 2px;
-    }
-
-    button {
-      background: var(--g-btn);
-      color: #eaf3fc;
-      border: 1px solid var(--btn-border);
-      border-radius: 3px;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);
-      padding: 5px 14px;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    button:hover:not(:disabled) { background: var(--g-btn-hover); border-color: #bcdcff; }
-    button:active:not(:disabled) { background: var(--g-btn-active); }
-    button:disabled { opacity: 0.55; cursor: default; }
-    button:focus-visible, a:focus-visible { outline: 2px solid #8cc4f5; outline-offset: 1px; }
-
-    #btn-games, #btn-theme {
-      padding: 3px 10px;
-      font-size: 0.85rem;
-      background: transparent;
-      border-color: transparent;
-      box-shadow: none;
-      color: var(--bar-text);
-    }
-
-    #btn-games:hover:not(:disabled), #btn-theme:hover:not(:disabled),
-    #btn-games[aria-expanded="true"] {
-      background: var(--g-btn-hover);
-      border-color: var(--btn-border);
-    }
-
-    #liste-games {
-      display: flex;
-      flex-direction: column;
-      margin-top: 3px;
-      min-width: 160px;
-      padding: 3px;
-      border: 1px solid #4a77a8;
-      background: var(--menu-bg);
-      box-shadow: 2px 3px 8px rgba(0,0,0,0.6);
-    }
-
-    #liste-games[hidden] { display: none; }
-
-    #liste-games a {
-      color: #eaf3fc;
-      text-decoration: none;
-      padding: 5px 14px;
-      font-size: 0.9rem;
-      border: 1px solid transparent;
-      border-radius: 3px;
-    }
-
-    #liste-games a:hover { background: var(--menu-hl); border-color: #7fb0e3; }
-
-    #jeu {
-      position: relative;
-      width: min(100%, calc((100vh - 70px) * 1.6), 1100px);
-      width: min(100%, calc((100dvh - 70px) * 1.6), 1100px);
-      aspect-ratio: 8 / 5;
-      background: #000;
-      border: 2px solid #2c4a70;
-      border-radius: 6px;
-      box-shadow: 0 6px 28px rgba(0,0,0,0.6);
-      overflow: hidden;
-    }
-
-    #c {
-      display: block;
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      image-rendering: pixelated;
-    }
-
-    .ecran {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 12px;
-      text-align: center;
-      background: rgba(5, 12, 28, 0.62);
-      -webkit-backdrop-filter: blur(2px);
-      backdrop-filter: blur(2px);
-      z-index: 5;
-    }
-
-    .ecran[hidden] { display: none; }
-
-    .ecran h1 {
-      font-size: clamp(1.3rem, 5vw, 2.6rem);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      text-shadow: 0 2px 0 #1b3a63, 0 0 18px rgba(120,190,255,0.6);
-    }
-
-    .ecran p {
-      font-size: clamp(0.8rem, 2.2vw, 1.05rem);
-      line-height: 1.4;
-      max-width: 34em;
-    }
-
-    .ecran .petit { font-size: clamp(0.7rem, 1.8vw, 0.85rem); opacity: 0.85; }
-
-    .gros {
-      padding: 8px 26px;
-      font-size: clamp(1rem, 3vw, 1.3rem);
-      background: var(--g-pri);
-    }
-
-    .gros:hover:not(:disabled) { background: var(--g-pri-hover); }
-
-    #form-phrase {
-      display: flex;
-      gap: 8px;
-      width: min(100%, 30em);
-      align-items: flex-end;
-    }
-
-    #form-phrase[hidden] { display: none; }
-
-    #champ-phrase {
-      flex: 1 1 auto;
-      min-width: 0;
-      resize: none;
-      padding: 7px 9px;
-      font-size: 16px;
-      line-height: 1.25;
-      color: #101820;
-      background: #fff;
-      border: 1px solid #8fb3d9;
-      border-radius: 4px;
-      outline: none;
-      -webkit-user-select: text;
-      user-select: text;
-    }
-
-    #champ-phrase:focus { border-color: #5aa0e0; box-shadow: 0 0 6px rgba(90,160,224,0.8); }
-
-    #statut-phrase { min-height: 1.3em; font-weight: 600; }
-
-    #touche {
-      display: none;
-      width: 100%;
-      max-width: 700px;
-      margin-top: 10px;
-      justify-content: space-between;
-      gap: 10px;
-      touch-action: none;
-    }
-
-    body.tactile #touche { display: flex; }
-
-    #touche .groupe { display: flex; gap: 10px; }
-
-    #touche button {
-      min-width: 74px;
-      height: 74px;
-      padding: 0;
-      font-size: 1.9rem;
-      border-radius: 14px;
-      touch-action: none;
-      -webkit-touch-callout: none;
-    }
-
-    #touche button.on { background: var(--g-btn-active); border-color: #fff; }
-    #touche #t-turbo { background: var(--g-pri); font-size: 1rem; font-weight: 700; }
-    #touche #t-frein { font-size: 0.85rem; font-weight: 700; }
-
-    #aide-clavier {
-      margin-top: 8px;
-      font-size: 0.8rem;
-      opacity: 0.75;
-      text-align: center;
-    }
-
-    body.tactile #aide-clavier { display: none; }
-  </style>
+  /* ---- événements de "piratage" ---- */
+  #hack{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.9);color:#7fe39a;font-size:clamp(12px,3.4vw,16px);padding:8vh 6vw;white-space:pre-wrap;line-height:1.7;text-shadow:0 0 6px rgba(120,255,160,.4);pointer-events:none;transition:opacity .6s}
+  #scene.tear{animation:dechire .6s steps(1) 1}
+  @keyframes dechire{0%{transform:none}10%{transform:translateX(-14px) skewX(3deg);filter:invert(1)}20%{transform:translateX(20px);filter:none}30%{transform:translateX(-6px) skewX(-4deg);filter:hue-rotate(90deg)}40%{transform:none;filter:none}60%{transform:translateY(6px);filter:invert(1) contrast(2)}70%{transform:none;filter:none}85%{transform:translateX(9px)}100%{transform:none}}
+  #popup{position:fixed;z-index:55;left:50%;top:50%;width:min(92vw,820px);height:min(78vh,540px);transform:translate(-50%,-50%);background:#000;border:1px solid #7fa88a;box-shadow:0 0 40px rgba(120,255,160,.25);display:flex;flex-direction:column;animation:apparait .5s steps(6) 1}
+  #popup .barre{flex:0 0 auto;font-size:12px;color:#000;background:#7fa88a;padding:3px 8px;letter-spacing:.1em;display:flex;justify-content:space-between}
+  #popup iframe{flex:1 1 auto;width:100%;border:0;background:#000}
+  #popup.dissout{animation:dissout 1.4s steps(14) 1 forwards}
+  @keyframes apparait{0%{opacity:0;clip-path:inset(48% 0 48% 0)}40%{opacity:.7;clip-path:inset(20% 0 60% 0)}70%{opacity:.3}100%{opacity:1;clip-path:inset(0)}}
+  @keyframes dissout{0%{opacity:1;filter:none}25%{clip-path:inset(0 0 45% 0);transform:translate(-50%,-50%) translateX(12px)}50%{clip-path:inset(35% 0 0 0);opacity:.6;filter:blur(2px) invert(1)}75%{clip-path:inset(10% 0 55% 0);opacity:.3}100%{opacity:0;filter:blur(10px);transform:translate(-50%,-50%) scale(1.05)}}
+  #noir{position:fixed;inset:0;z-index:70;background:#000;opacity:0;pointer-events:none;transition:opacity .7s}
+</style>
 </head>
-<body>
-  <div id="barre"></div>
-
-  <div id="menu-games">
-    <button id="btn-games" type="button" aria-expanded="false">Games</button>
-    <div id="liste-games" hidden>
-      <a href="/chat.html">Chat</a>
-      <a href="/games/">Shoot Em Up</a>
-      <a href="/musee.html">Musée</a>
-      <a href="/intro.html">Star Wars</a>
-    </div>
+<body data-stage="0">
+<div id="scene">
+  <div id="fond"></div>
+  <div id="centre">
+    <div id="phrase" aria-live="polite"></div>
+    <button id="btn-generer" type="button">Générer</button>
   </div>
+  <div id="entete"></div>
+  <div id="journal"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+</div>
 
-  <div id="top-bar">
-    <button id="btn-theme" type="button">Mode nuit</button>
+<div id="noir"></div>
+<div id="menu-games">
+  <button id="btn-games" type="button" aria-expanded="false">Games</button>
+  <div id="liste-games" hidden>
+    <a href="/course.html">Course d'hiver</a>
+    <a href="/chat.html">Chat</a>
+    <a href="/games/">Shoot Em Up</a>
+    <a href="/musee.html">Musée</a>
+    <a href="/intro.html">Star Wars</a>
   </div>
+</div>
 
-  <div id="jeu">
-    <canvas id="c" width="640" height="400" aria-label="Course d'hiver au Québec"></canvas>
+<div id="ajout">
+  <textarea id="nouvelle-phrase" rows="1" maxlength="150" placeholder="Ajouter une phrase..."></textarea>
+  <button id="btn-ajouter" type="button">Ajouter</button>
+  <div id="statut-ajout" role="status"></div>
+</div>
 
-    <div id="ecran-titre" class="ecran">
-      <h1>Course d'hiver</h1>
-      <p>Une tempête de neige au Québec, des bancs de neige, des déneigeuses et des panneaux avec tes phrases. Trois tours, quatre adversaires.</p>
-      <p><strong>Arrive premier</strong> et tu pourras rajouter une phrase sur les panneaux!</p>
-      <button id="btn-depart" class="gros" type="button">Départ</button>
-      <p class="petit" id="aide-titre">Flèches ou WASD pour conduire, Espace pour le turbo.</p>
-    </div>
-
-    <div id="ecran-fin" class="ecran" hidden>
-      <h1 id="fin-titre"></h1>
-      <p id="fin-texte"></p>
-      <form id="form-phrase" hidden>
-        <textarea id="champ-phrase" rows="2" maxlength="150" placeholder="Ta phrase pour les panneaux..." autocomplete="off"></textarea>
-        <button id="btn-ajouter" type="submit">Ajouter</button>
-      </form>
-      <p id="statut-phrase" role="status"></p>
-      <button id="btn-rejouer" class="gros" type="button">Rejouer</button>
-    </div>
-  </div>
-
-  <div id="touche" aria-hidden="true">
-    <div class="groupe">
-      <button id="t-gauche" type="button">&#9664;</button>
-      <button id="t-droite" type="button">&#9654;</button>
-    </div>
-    <div class="groupe">
-      <button id="t-frein" type="button">FREIN</button>
-      <button id="t-turbo" type="button">TURBO</button>
-    </div>
-  </div>
-
-  <p id="aide-clavier">Flèches ou WASD : conduire &nbsp;|&nbsp; Espace : turbo</p>
-
-  <script>
-  (function () {
-    "use strict";
-
-    /* ====================================================================
-       Course d'hiver : une route en pseudo-3D dessinée sur un canvas.
-       (La technique classique des jeux de course des années 80-90.)
-       ==================================================================== */
-
-    // ---------- Les phrases ----------
-    window.hyrPhrases = [
+<script>
+(function(){
+  "use strict";
+  window.hyrPhrases = [
       "hey yo respect!",
       "Courir sous les palmiers",
       "Un barbier",
@@ -394,1054 +193,270 @@
       "45"
     ];;
 
-    // ---------- Réglages ----------
-    const W = 640, H = 400, HUD_H = 84, VH = H - HUD_H;          // zone de jeu 640 x 316, tableau de bord dessous
-    const FPS_STEP = 1 / 60;
-    const roadWidth = 2000, segLen = 200, rumbleLen = 3, lanes = 3;
-    const cameraHeight = 1000, cameraDepth = 1 / Math.tan((100 / 2) * Math.PI / 180);
-    const drawDistance = 300, fogDensity = 5;
-    const playerZ = cameraHeight * cameraDepth;
-    const maxSpeed = 10000;
-    const accel = maxSpeed / 5, braking = -maxSpeed, decel = -maxSpeed / 5;
-    const offRoadDecel = -maxSpeed / 2, offRoadLimit = maxSpeed / 4;
-    const centrifugal = 0.25;
-    const LAPS = 3;
-    const FINISH_IDX = 13;
-    const playerW = 0.22;
+  const scene = document.getElementById("scene");
+  const fond = document.getElementById("fond");
+  const phraseEl = document.getElementById("phrase");
+  const rnd = (a,b)=>a+Math.random()*(b-a);
+  const pick = a=>a[Math.floor(Math.random()*a.length)];
+  function suivre(n,o){try{if(window.gtag)gtag("event",n,o||{});}catch(e){}}
 
-    // ---------- Utilitaires ----------
-    const limit = (v, a, b) => Math.max(a, Math.min(v, b));
-    const rnd = (a, b) => a + Math.random() * (b - a);
-    const rndInt = (a, b) => Math.floor(rnd(a, b + 1));
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const interpolate = (a, b, p) => a + (b - a) * p;
-    const easeIn = (a, b, p) => a + (b - a) * Math.pow(p, 2);
-    const easeInOut = (a, b, p) => a + (b - a) * ((-Math.cos(p * Math.PI) / 2) + 0.5);
-    const percentRemaining = (n, total) => (n % total) / total;
-    const increase = (start, inc, max) => { let r = start + inc; while (r >= max) r -= max; while (r < 0) r += max; return r; };
-    function overlap(x1, w1, x2, w2, percent) {
-      const half = (percent || 1) / 2;
-      return !((x1 + w1 * half) < (x2 - w2 * half) || (x1 - w1 * half) > (x2 + w2 * half));
-    }
-    function fmtTemps(t) {
-      const cs = Math.floor(t * 100) % 100, s = Math.floor(t) % 60, m = Math.floor(t / 60);
-      return m + "'" + String(s).padStart(2, "0") + '"' + String(cs).padStart(2, "0");
-    }
-    function suivre(nom, options) { try { if (window.gtag) gtag("event", nom, options || {}); } catch (e) {} }
+  // ---- le dossier : ce qui s'ajoute quand on insiste ----
+  const MOTS_SOMBRES = ["derrière","toi","encore","personne","dedans","en bas","écoute","reste","pourquoi","pas ici"];
+  const REPLIQUES = [
+    ["observation",   (s)=>"mot sélectionné : « "+s.mot+" »"],
+    ["observation",   (s)=>"même mot, 3 autres sessions : « "+s.mot+" »"],
+    ["system",        ()=>"session ouverte depuis "+s.duree()],
+    ["system",        ()=>"ce fichier n'a pas de destinataire"],
+    ["system",        ()=>"accès non autorisé enregistré"],
+    ["observation",   (s)=>"tu es la 2e personne à cliquer sur « "+s.mot+" »"],
+    ["observation",   ()=>"la 1re n'a pas quitté la page"],
+    ["system",        ()=>"ne ferme pas cet onglet"],
+    ["system",        ()=>"tu n'étais pas censé trouver cette page"],
+    ["observation",   (s)=>"« "+s.mot+" » n'était pas dans la banque d'origine"],
+    ["system",        ()=>"quelqu'un lit cette ligne en même temps que toi"],
+    ["observation",   ()=>"il est "+heure()+". tu es seul(e)?"]
+  ];
+  const heure=()=>new Date().toLocaleTimeString("fr-CA");
 
-    const cvs = document.getElementById("c");
-    const ctx = cvs.getContext("2d");
+  let niveau = 0;
+  let derniere = "";
+  let nbMotsFond = 0;
+  const MAX_FOND = 200;
+  const clics = [];                 // les mots que le visiteur a cliqués
+  const t0 = Date.now();
+  const s = { mot:"", duree:()=>{const d=Math.floor((Date.now()-t0)/1000);return String(Math.floor(d/60)).padStart(2,"0")+":"+String(d%60).padStart(2,"0");} };
+  let idxRep = 0;
+  const journal = document.getElementById("journal");
+  const entete = document.getElementById("entete");
+  const sess = String(Math.floor(Math.random()*9000)+1000);
+  entete.textContent = "ARCHIVE 0417-B · SESSION "+sess;
+  const titreOrig = document.title;
 
-    // ---------- Petits dessins (tout est dessiné par le code) ----------
-    function mk(w, h, fn) {
-      const c = document.createElement("canvas");
-      c.width = w; c.height = h;
-      const g = c.getContext("2d");
-      g.imageSmoothingEnabled = false;
-      fn(g, w, h);
-      return c;
-    }
-    function tri(g, x1, y1, x2, y2, x3, y3, color) {
-      g.fillStyle = color; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.closePath(); g.fill();
-    }
+  function log(ligne){
+    const d=document.createElement("div"); d.textContent="["+heure()+"] "+ligne;
+    journal.querySelectorAll("div").forEach(x=>x.classList.add("vieux"));
+    journal.appendChild(d);
+    while(journal.children.length>6) journal.firstChild.remove();
+  }
 
-    function makeRacerSprite(body, accent, wing, withTuque) {
-      return mk(64, 44, (g) => {
-        g.fillStyle = "rgba(0,0,0,0.28)"; g.fillRect(4, 40, 56, 4);
-        // pneus arrière
-        g.fillStyle = "#101216"; g.fillRect(2, 20, 14, 20); g.fillRect(48, 20, 14, 20);
-        g.fillStyle = "#2b2f38"; g.fillRect(4, 22, 3, 16); g.fillRect(50, 22, 3, 16);
-        // aileron arrière
-        g.fillStyle = wing; g.fillRect(8, 4, 48, 7);
-        g.fillStyle = body; g.fillRect(8, 11, 48, 3);
-        g.fillStyle = "#101216"; g.fillRect(8, 14, 4, 8); g.fillRect(52, 14, 4, 8);
-        // carrosserie
-        g.fillStyle = body; g.fillRect(20, 16, 24, 22); g.fillRect(25, 12, 14, 6);
-        g.fillRect(14, 24, 8, 12); g.fillRect(42, 24, 8, 12);
-        g.fillStyle = accent; g.fillRect(30, 14, 4, 24);
-        g.fillStyle = "#1a1c22"; g.fillRect(27, 35, 10, 5);
-        g.fillStyle = "#ff3a2e"; g.fillRect(30, 8, 4, 2);
-        if (withTuque) {
-          // casque + tuque avec pompon
-          g.fillStyle = "#1f6fd0"; g.fillRect(27, 8, 10, 9);
-          g.fillStyle = "#101216"; g.fillRect(29, 13, 6, 2);
-          g.fillStyle = "#e0262c"; g.fillRect(26, 4, 12, 6);
-          g.fillStyle = "#ffffff"; g.fillRect(26, 8, 12, 2); g.fillRect(29, 4, 2, 2); g.fillRect(33, 4, 2, 2);
-          g.fillStyle = "#ffffff"; g.fillRect(30, 0, 4, 4);
-        }
-      });
+  function bagMots(){
+    const set = new Set();
+    for(const p of window.hyrPhrases){
+      for(const w of String(p).split(/\s+/)){
+        const m = w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"");
+        if(m && m.length<=22) set.add(m);
+      }
     }
+    return Array.from(set);
+  }
+  const stage = ()=>Math.min(5, Math.floor(niveau/4));
 
-    function makePlowSprite() {
-      return mk(76, 60, (g) => {
-        g.fillStyle = "rgba(0,0,0,0.28)"; g.fillRect(4, 56, 68, 4);
-        g.fillStyle = "#101216"; g.fillRect(4, 42, 14, 16); g.fillRect(58, 42, 14, 16);
-        g.fillStyle = "#f4b400"; g.fillRect(6, 14, 64, 32);
-        g.fillRect(16, 4, 44, 14);
-        g.fillStyle = "#222c38"; g.fillRect(21, 7, 34, 8);
-        g.fillStyle = "#ff8a00"; g.fillRect(33, 0, 10, 5);
-        g.fillStyle = "#ffd36a"; g.fillRect(35, 1, 6, 2);
-        g.fillStyle = "#333"; g.fillRect(6, 38, 64, 4);
-        for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#f4b400" : "#161616"; g.fillRect(6 + i * 8, 42, 8, 5); }
-        g.fillStyle = "#ff2a1f"; g.fillRect(9, 30, 9, 5); g.fillRect(58, 30, 9, 5);
-        g.fillStyle = "#c98f00"; g.fillRect(6, 24, 64, 2);
-        g.fillStyle = "#b5bcc6"; g.fillRect(2, 47, 72, 5);
-      });
+  function afficherPhrase(){
+    const liste = window.hyrPhrases;
+    let p, essais = 0;
+    do { p = pick(liste); essais++; } while(p===derniere && liste.length>1 && essais<10);
+    derniere = p;
+    rendrePhrase(p);
+  }
+
+  // aux étages avancés, la phrase glisse des mots que le visiteur a cliqués, comme si le site l'écoutait
+  function rendrePhrase(p){
+    let mots = String(p).split(/\s+/);
+    const st = stage();
+    if(st>=3 && clics.length){
+      const nb = Math.min(st-1, 3);
+      for(let i=0;i<nb;i++){ mots.splice(Math.floor(Math.random()*(mots.length+1)),0,pick(clics)); }
     }
+    phraseEl.textContent = "";
+    mots.forEach(w=>{
+      const sp = document.createElement("span");
+      sp.className = "m";
+      const caviarde = st>=2 && Math.random() < .06*st;
+      if(caviarde){ sp.classList.add("redac"); sp.textContent = w; }
+      else sp.textContent = w;
+      sp.addEventListener("click", ()=>cliqueMot(sp, true, w));
+      phraseEl.appendChild(sp);
+      phraseEl.appendChild(document.createTextNode(" "));
+    });
+  }
 
-    function makeSnowPile() {
-      return mk(80, 40, (g) => {
-        g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(4, 36, 72, 4);
-        g.fillStyle = "#c3d4e6";
-        g.beginPath(); g.moveTo(0, 38); g.quadraticCurveTo(10, 10, 32, 14); g.quadraticCurveTo(46, 0, 62, 16); g.quadraticCurveTo(78, 18, 80, 38); g.closePath(); g.fill();
-        g.fillStyle = "#f7fbff";
-        g.beginPath(); g.moveTo(4, 32); g.quadraticCurveTo(12, 10, 32, 12); g.quadraticCurveTo(46, 2, 60, 14); g.quadraticCurveTo(72, 16, 76, 30); g.quadraticCurveTo(40, 26, 4, 32); g.closePath(); g.fill();
-        g.fillStyle = "#8f9bab"; g.fillRect(14, 30, 3, 2); g.fillRect(50, 28, 4, 2); g.fillRect(64, 31, 3, 2);
-        // balise de déneigement orange et blanche
-        g.fillStyle = "#6b4a2f"; g.fillRect(40, 2, 2, 20);
-        g.fillStyle = "#ff6a00"; g.fillRect(38, 0, 6, 5);
-      });
+  function creerMotFond(texte, sombre){
+    if(nbMotsFond>=MAX_FOND){ const v=fond.firstChild; if(v){v.remove();nbMotsFond--;} }
+    const st = stage();
+    const el = document.createElement("span");
+    el.className = "mot nait";
+    el.textContent = texte;
+    const taille = rnd(11, 16 + st*9) * (Math.random()<.05 ? 2.4 : 1);
+    el.style.left = rnd(-3,96)+"%";
+    el.style.top = rnd(-2,96)+"%";
+    el.style.fontSize = taille+"px";
+    el.style.opacity = sombre ? rnd(.5,.8) : rnd(.15, .35 + st*.06);
+    el.style.color = sombre ? "#a8c8b0" : "hsl(140,"+Math.floor(rnd(0,14))+"%,"+Math.floor(rnd(38,78))+"%)";
+    if(!sombre && st>=2 && Math.random()<.1){ el.classList.add("redac"); }
+    el.style.setProperty("--d", rnd(6,18)/(1+st*.25)+"s");
+    el.style.setProperty("--dx", rnd(-8,8)*(1+st*.6)+"px");
+    el.style.setProperty("--dy", rnd(-8,8)*(1+st*.6)+"px");
+    el.style.setProperty("--r", rnd(-5,5)*(st>=4?3:1)+"deg");
+    el.style.setProperty("--dr", rnd(-2,2)*(1+st*.6)+"deg");
+    el.addEventListener("click", ()=>cliqueMot(el, false, texte));
+    fond.appendChild(el); nbMotsFond++;
+  }
+
+  function cliqueMot(el, principal, texte){
+    niveau++;
+    suivre("clic_mot",{niveau:niveau});
+    const st = stage();
+    document.body.dataset.stage = String(st);
+    const mot = String(texte).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"") || String(texte);
+    s.mot = mot; clics.push(mot); if(clics.length>12) clics.shift();
+    if(!principal){ el.remove(); nbMotsFond--; }
+    else { el.style.color="#fff"; }
+
+    const mots = bagMots();
+    const n = Math.min(32, 2 + Math.floor(niveau*1.1));
+    for(let i=0;i<n;i++) creerMotFond(pick(mots), false);
+    if(st>=3) for(let i=0;i<Math.min(4,st-1);i++) creerMotFond(Math.random()<.5?pick(clics):pick(MOTS_SOMBRES), true);
+
+    // le journal commence à parler au 2e clic
+    if(niveau>=2){
+      const r = REPLIQUES[Math.min(idxRep, REPLIQUES.length-1)];
+      log(r[1](s));
+      idxRep = Math.min(idxRep+1, REPLIQUES.length-1);
+      if(idxRep>=REPLIQUES.length-1) idxRep = 3 + Math.floor(Math.random()*(REPLIQUES.length-3));
     }
-
-    function makeCones() {
-      return mk(56, 44, (g) => {
-        g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(2, 40, 52, 4);
-        function cone(cx, base, hgt) {
-          g.fillStyle = "#15171c"; g.fillRect(cx - 11, base - 4, 22, 4);
-          tri(g, cx, base - hgt, cx - 9, base - 4, cx + 9, base - 4, "#ff6a00");
-          g.fillStyle = "#ffffff"; g.fillRect(cx - 5, base - hgt * 0.55, 10, 4);
-        }
-        cone(16, 42, 34); cone(40, 42, 30);
-      });
+    if(st>=2) document.title = pick(["…","hey yo respect!","tu es encore là?","▒▒▒▒▒","archive 0417-B"]);
+    if(st>=4 && !window.__indice){
+      window.__indice = true;
+      // clin d'œil ARG caché dans la console du navigateur
+      try{ console.log("%cAS-TU REGARDÉ SOUS LE LIT?","color:#7fa88a;font:14px monospace"); console.log("0417-B / aG9ycyBkZSBsYSBiYW5xdWU="); }catch(e){}
     }
+    if(principal && st>=3) setTimeout(()=>{ if(derniere) rendrePhrase(derniere); }, 40);
+    declencher();
+  }
 
-    function makeSpruce() {
-      return mk(60, 92, (g) => {
-        g.fillStyle = "#5b3a24"; g.fillRect(27, 78, 6, 14);
-        const tiers = [[6, 34, 15], [22, 56, 21], [42, 80, 27]];
-        for (const [top, bot, half] of tiers) {
-          tri(g, 30, top, 30 - half, bot, 30 + half, bot, "#1c4a38");
-          tri(g, 30, top, 30 - half * 0.55, top + (bot - top) * 0.5, 30 + half * 0.55, top + (bot - top) * 0.5, "#f3f8fc");
-          g.fillStyle = "#f3f8fc";
-          g.fillRect(30 - half + 2, bot - 3, 6, 3); g.fillRect(30 + half - 8, bot - 3, 6, 3);
-        }
-      });
+  document.getElementById("btn-generer").addEventListener("click", ()=>{
+    suivre("generer",{niveau:niveau});
+    afficherPhrase();
+    if(stage()>=2){ const mots=bagMots(); for(let i=0;i<5;i++) creerMotFond(pick(mots), false); }
+    if(stage()>=2 && Math.random()<.15) declencher();
+    if(stage()>=3 && Math.random()<.5) log(pick(["tu as demandé une autre phrase","cette phrase n'a pas été écrite par un visiteur","génération impossible, lecture d'un fichier existant"]));
+  });
+
+  // coupures noires brèves, et la page "respire" : tout disparaît un instant
+  setInterval(()=>{
+    if(stage()>=4 && Math.random()<.4){
+      scene.style.visibility="hidden";
+      setTimeout(()=>{scene.style.visibility="visible";}, 80+Math.random()*220);
     }
+  }, 4000);
 
-    function makePole() {
-      return mk(30, 130, (g) => {
-        g.fillStyle = "#6b4a2f"; g.fillRect(13, 6, 4, 124);
-        g.fillStyle = "#5a3e27"; g.fillRect(3, 12, 24, 4); g.fillRect(6, 26, 18, 3);
-        g.fillStyle = "#e9eef3"; g.fillRect(4, 8, 3, 4); g.fillRect(23, 8, 3, 4); g.fillRect(13, 2, 4, 4);
-        g.fillStyle = "#f3f8fc"; g.fillRect(2, 10, 26, 2);
-      });
-    }
+  // si l'onglet est quitté puis revu, le site le remarque
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden && stage()>=2) log("tu es parti(e) un moment. on t'a attendu(e)");
+  });
 
-    function makeShack() {
-      return mk(88, 64, (g) => {
-        g.fillStyle = "rgba(0,0,0,0.2)"; g.fillRect(4, 60, 80, 4);
-        g.fillStyle = "#2f7fb3"; g.fillRect(10, 24, 68, 36);
-        g.fillStyle = "#256a97"; g.fillRect(10, 24, 68, 4);
-        g.fillStyle = "#e8eef4"; tri(g, 4, 26, 44, 6, 84, 26, "#e8eef4");
-        g.fillStyle = "#c9d7e4"; g.fillRect(4, 24, 80, 3);
-        g.fillStyle = "#18344a"; g.fillRect(52, 34, 16, 26);
-        g.fillStyle = "#ffe58a"; g.fillRect(20, 34, 14, 12);
-        g.fillStyle = "#555"; g.fillRect(64, 6, 6, 14);
-        g.fillStyle = "#f4f8fb"; g.fillRect(63, 4, 8, 3);
-      });
-    }
 
-    function makeSnowman() {
-      return mk(46, 70, (g) => {
-        g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(6, 66, 34, 4);
-        function ball(cx, cy, r) {
-          g.fillStyle = "#aebfd0"; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
-          g.fillStyle = "#fbfdff"; g.beginPath(); g.arc(cx - 1, cy - 1, r - 2, 0, 7); g.fill();
-        }
-        ball(23, 52, 15); ball(23, 32, 11); ball(23, 17, 8);
-        g.fillStyle = "#111"; g.fillRect(19, 15, 2, 2); g.fillRect(26, 15, 2, 2);
-        g.fillStyle = "#ff7a00"; g.fillRect(22, 18, 9, 2);
-        g.fillStyle = "#d9232a"; g.fillRect(14, 6, 18, 6); g.fillRect(21, 1, 4, 5);
-        g.fillStyle = "#fff"; g.fillRect(14, 10, 18, 2);
-        g.fillStyle = "#1c6fd0"; g.fillRect(14, 24, 18, 3);
-        g.fillStyle = "#111"; g.fillRect(21, 36, 3, 3); g.fillRect(21, 44, 3, 3);
-        g.fillStyle = "#6b4a2f"; g.fillRect(3, 30, 9, 2); g.fillRect(34, 30, 9, 2);
-      });
-    }
+  // ---- événements : chaque clic peut déclencher quelque chose ----
+  let evenementActif = false;
+  const POPUPS = [["/course.html","course_0417.exe"],["/games/","tir_0417.exe"],["/musee.html","salle_0417.exe"]];
+  const attendre = ms => new Promise(r=>setTimeout(r,ms));
 
-    function makeArch() {
-      return mk(480, 170, (g) => {
-        g.fillStyle = "#8c96a3"; g.fillRect(0, 24, 14, 146); g.fillRect(466, 24, 14, 146);
-        g.fillStyle = "#c1c9d3"; g.fillRect(2, 24, 4, 146); g.fillRect(468, 24, 4, 146);
-        g.fillStyle = "#17202c"; g.fillRect(0, 0, 480, 48);
-        for (let i = 0; i < 40; i++) for (let j = 0; j < 4; j++) {
-          g.fillStyle = (i + j) % 2 ? "#ffffff" : "#17202c"; g.fillRect(i * 12, j * 4, 12, 4);
-        }
-        g.fillStyle = "#d32f2f"; g.fillRect(0, 16, 480, 32);
-        g.fillStyle = "#fff"; g.font = "bold 26px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillText("DÉPART  •  ARRIVÉE", 240, 33);
-      });
-    }
+  function declencher(forcer){
+    if(!forcer && (evenementActif || niveau<3)) return;
+    if(!forcer && Math.random() > Math.min(.6, .12 + niveau*.02)) return;
+    evenementActif = true;
+    const r = Math.random();
+    let f;
+    if(forcer) f = ({popup,terminal,dechirure,redemarrage})[forcer];
+    else if(r<.4 && niveau>=4) f = popup;
+    else if(r<.62) f = terminal;
+    else if(r<.85 || niveau<6) f = dechirure;
+    else f = redemarrage;
+    suivre("evenement",{type:f.name,niveau:niveau});
+    Promise.resolve(f()).catch(()=>{}).finally(()=>{ evenementActif=false; });
+  }
 
-    const BOARD_SCHEMES = [
-      ["#d32f2f", "#ffffff"], ["#1565c0", "#ffffff"], ["#fbc02d", "#1b1b1b"], ["#2e7d32", "#ffffff"],
-      ["#f5f5f5", "#c62828"], ["#6a1b9a", "#ffffff"], ["#ef6c00", "#ffffff"], ["#00838f", "#ffffff"]
+  async function terminal(){
+    const d=document.createElement("div"); d.id="hack"; document.body.appendChild(d);
+    const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(e){return "inconnu";}})();
+    const mobile = matchMedia("(pointer: coarse)").matches ? "mobile" : "ordinateur";
+    const lignes = [
+      "> connexion entrante : 0417-B",
+      "> contournement du pare-feu ... OK",
+      "> appareil : "+mobile,
+      "> fuseau : "+tz,
+      "> lecture des clics : "+(clics.length?clics.join(", "):"aucun"),
+      "> copie du dossier ... "+Math.floor(rnd(11,87))+"%",
+      "> ne ferme pas la page"
     ];
-
-    function makeBillboard(texte, scheme) {
-      const BW = 256, BH = 176;
-      return mk(BW, BH, (g) => {
-        g.fillStyle = "#6b6f76"; g.fillRect(58, 120, 9, 56); g.fillRect(189, 120, 9, 56);
-        g.fillStyle = "#31353c"; g.fillRect(2, 2, BW - 4, 124);
-        g.fillStyle = scheme[0]; g.fillRect(8, 8, BW - 16, 112);
-        g.fillStyle = "rgba(255,255,255,0.16)"; g.fillRect(8, 8, BW - 16, 6);
-        g.fillStyle = scheme[1];
-        g.textAlign = "center"; g.textBaseline = "middle";
-        const t = String(texte).replace(/\s+/g, " ").trim();
-        const maxW = BW - 36, maxH = 100;
-        let size = 30, lines = [];
-        for (; size >= 11; size -= 1) {
-          g.font = "bold " + size + 'px "Arial Black", Arial, sans-serif';
-          lines = [];
-          let cur = "";
-          for (const mot of t.split(" ")) {
-            const test = cur ? cur + " " + mot : mot;
-            if (g.measureText(test).width <= maxW) cur = test;
-            else { if (cur) lines.push(cur); cur = mot; }
-          }
-          if (cur) lines.push(cur);
-          const okLarg = lines.every((l) => g.measureText(l).width <= maxW);
-          if (okLarg && lines.length * size * 1.12 <= maxH) break;
-        }
-        const total = lines.length * size * 1.12;
-        lines.forEach((l, i) => g.fillText(l, BW / 2, 64 - total / 2 + (i + 0.5) * size * 1.12));
-      });
-    }
-
-    const art = {
-      player: makeRacerSprite("#e32323", "#ffffff", "#b71616", true),
-      racers: [
-        makeRacerSprite("#1e63d6", "#ffffff", "#164aa0", false),
-        makeRacerSprite("#1fa24a", "#ffee58", "#167a37", false),
-        makeRacerSprite("#f2c230", "#222222", "#b8921c", false),
-        makeRacerSprite("#e8e8ee", "#1e63d6", "#9aa0aa", false)
-      ],
-      plow: makePlowSprite(),
-      pile: makeSnowPile(),
-      cones: makeCones(),
-      spruce: makeSpruce(),
-      pole: makePole(),
-      shack: makeShack(),
-      snowman: makeSnowman(),
-      arch: makeArch()
-    };
-
-    // ---------- Palettes (jour et nuit) ----------
-    const PAL = {
-      jour: {
-        skyTop: "#8fb0cf", skyBot: "#e3edf5", fog: "#d4e1ec", ground: "#eef4fa",
-        far: ["#ffffff", "#d5e2ef", "#9fb6cc"], near: "#2d5a46", nearTip: "#f2f7fb",
-        road: ["#5a6069", "#555b64"], grass: ["#f7fbff", "#e1ebf4"], rumble: ["#d32f2f", "#fafafa"], lane: "#eef3f8",
-        overlay: null, stars: false
-      },
-      nuit: {
-        skyTop: "#04081c", skyBot: "#1d2f5e", fog: "#141f3d", ground: "#2b3656",
-        far: ["#c9d6f0", "#8196c2", "#3f5079"], near: "#0b1d2a", nearTip: "#8da0c8",
-        road: ["#2f343e", "#2b303a"], grass: ["#7587b3", "#677aa6"], rumble: ["#a02828", "#b8c2d8"], lane: "#a9b4cc",
-        overlay: "rgba(6,14,46,0.20)", stars: true
-      }
-    };
-
-    function ridged(x, width, phases) {
-      let v = 0;
-      const f = [3, 7, 13, 29], a = [0.52, 0.28, 0.14, 0.06];
-      for (let i = 0; i < f.length; i++) v += a[i] * Math.abs(Math.sin(2 * Math.PI * f[i] * x / width + phases[i]));
-      return v;
-    }
-
-    function buildBackground(p) {
-      const seed = [1.3, 4.1, 2.2, 5.5];
-      const sky = mk(W, VH, (g) => {
-        const gr = g.createLinearGradient(0, 0, 0, VH / 2 + 10);
-        gr.addColorStop(0, p.skyTop); gr.addColorStop(1, p.skyBot);
-        g.fillStyle = gr; g.fillRect(0, 0, W, VH);
-        if (p.stars) {
-          for (let i = 0; i < 90; i++) {
-            g.fillStyle = "rgba(255,255,255," + rnd(0.4, 1) + ")";
-            g.fillRect(Math.floor(rnd(0, W)), Math.floor(rnd(0, VH / 2 - 20)), rnd(0, 1) > 0.85 ? 2 : 1, rnd(0, 1) > 0.85 ? 2 : 1);
-          }
-          g.fillStyle = "#f4f1d8"; g.beginPath(); g.arc(520, 46, 14, 0, 7); g.fill();
-          g.fillStyle = p.skyTop; g.beginPath(); g.arc(526, 42, 12, 0, 7); g.fill();
-        } else {
-          g.fillStyle = "rgba(255,255,255,0.22)";
-          for (let i = 0; i < 7; i++) g.fillRect(rnd(0, W), rnd(10, 110), rnd(60, 160), rnd(5, 10));
-        }
-      });
-      const far = mk(W * 2, 110, (g, w, h) => {
-        const gr = g.createLinearGradient(0, 0, 0, h);
-        gr.addColorStop(0, p.far[0]); gr.addColorStop(0.42, p.far[1]); gr.addColorStop(1, p.far[2]);
-        g.fillStyle = gr;
-        g.beginPath(); g.moveTo(0, h);
-        for (let x = 0; x <= w; x += 4) g.lineTo(x, h - 12 - ridged(x, w, seed) * 120);
-        g.lineTo(w, h); g.closePath(); g.fill();
-      });
-      const near = mk(W * 2, 62, (g, w, h) => {
-        g.fillStyle = p.near;
-        g.beginPath(); g.moveTo(0, h);
-        for (let x = 0; x <= w; x += 4) g.lineTo(x, 36 + 5 * Math.sin(2 * Math.PI * 5 * x / w) + 3 * Math.sin(2 * Math.PI * 17 * x / w));
-        g.lineTo(w, h); g.closePath(); g.fill();
-        for (let i = 0; i < 260; i++) {
-          const x = rnd(0, w), th = rnd(12, 26), base = 40 + 5 * Math.sin(2 * Math.PI * 5 * x / w);
-          for (const ox of [0, -w]) {
-            tri(g, x + ox, base - th, x + ox - th * 0.3, base + 4, x + ox + th * 0.3, base + 4, p.near);
-            tri(g, x + ox, base - th, x + ox - th * 0.14, base - th * 0.45, x + ox + th * 0.14, base - th * 0.45, p.nearTip);
-          }
-        }
-      });
-      return { sky, far, near };
-    }
-
-    const BG = { jour: buildBackground(PAL.jour), nuit: buildBackground(PAL.nuit) };
-
-    // ---------- La piste ----------
-    let segments = [];
-    let trackLength = 0;
-
-    function lastY() { return segments.length === 0 ? 0 : segments[segments.length - 1].p2.world.y; }
-    function addSegment(curve, y) {
-      const n = segments.length;
-      segments.push({
-        index: n,
-        p1: { world: { y: lastY(), z: n * segLen }, camera: {}, screen: {} },
-        p2: { world: { y: y, z: (n + 1) * segLen }, camera: {}, screen: {} },
-        curve: curve,
-        alt: Math.floor(n / rumbleLen) % 2,
-        sprites: [], cars: [], clip: 0, fog: 0, looped: false
-      });
-    }
-    const K = 1.55;
-    function addRoad(enter, hold, leave, curve, y) {
-      enter = Math.round(enter * K); hold = Math.round(hold * K); leave = Math.round(leave * K);
-      const startY = lastY(), endY = startY + (y || 0) * segLen, total = enter + hold + leave;
-      for (let n = 0; n < enter; n++) addSegment(easeIn(0, curve, n / enter), easeInOut(startY, endY, n / total));
-      for (let n = 0; n < hold; n++) addSegment(curve, easeInOut(startY, endY, (enter + n) / total));
-      for (let n = 0; n < leave; n++) addSegment(easeInOut(curve, 0, n / leave), easeInOut(startY, endY, (enter + hold + n) / total));
-    }
-
-    function buildTrack() {
-      segments = [];
-      addRoad(30, 20, 20, 0, 0);          // ligne de départ
-      addRoad(20, 40, 20, 3, 0);          // première courbe à droite
-      addRoad(25, 25, 25, 0, 30);         // côte
-      addRoad(25, 50, 25, -3.6, 10);      // grande courbe à gauche, en montant
-      addRoad(30, 30, 30, 0, -25);        // descente
-      addRoad(20, 20, 20, 2, 0);          // série de courbes
-      addRoad(20, 20, 20, -2.4, 0);
-      addRoad(20, 20, 20, 3.2, 0);
-      addRoad(25, 25, 25, 0, -15);        // descente
-      addRoad(25, 60, 25, -4, 0);         // longue courbe à gauche
-      addRoad(30, 30, 30, 0, 0);          // retour vers la ligne
-      trackLength = segments.length * segLen;
-    }
-
-    // ---------- Décor, obstacles, panneaux ----------
-    function addSprite(n, img, w, offset, extra) {
-      const s = Object.assign({ img: img, w: w, offset: offset }, extra || {});
-      segments[n % segments.length].sprites.push(s);
-      return s;
-    }
-
-    function phrasesPourPanneaux() {
-      const toutes = (window.hyrPhrases || []).map((p) => String(p).replace(/\s+/g, " ").trim()).filter(Boolean);
-      const courtes = toutes.filter((p) => p.length <= 90);
-      return courtes.length >= 12 ? courtes : toutes;
-    }
-
-    let phraseGagnante = null;      // la phrase ajoutée à la dernière victoire, mise en vedette à la prochaine course
-
-    function buildScenery() {
-      const N = segments.length;
-      for (const s of segments) { s.sprites = []; s.cars = []; }
-
-      // panneaux publicitaires, de chaque côté, avec des phrases au hasard
-      const pool = phrasesPourPanneaux().slice();
-      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-      const cotes = new Set();
-      let side = 1, k = 0;
-      for (let n = 34; n < N - 20; n += 38) {
-        if (n > FINISH_IDX - 6 && n < FINISH_IDX + 6) continue;
-        let texte = pool[k % pool.length] || "hey yo respect!";
-        if (phraseGagnante && k < 3) texte = phraseGagnante;
-        k++;
-        const img = makeBillboard(texte, pick(BOARD_SCHEMES));
-        addSprite(n, img, 1.1, side * 1.78, { board: true, phrase: texte });
-        for (let d = -2; d <= 2; d++) cotes.add(((n + d + N) % N) + ":" + side);
-        side = -side;
-      }
-
-      // arbres, poteaux, cabanes à pêche, bonshommes de neige
-      for (let n = 2; n < N; n += rndInt(3, 6)) {
-        for (const sd of [-1, 1]) {
-          if (cotes.has(n + ":" + sd)) continue;
-          const lointain = Math.random() < 0.5;
-          const off = sd * (1.4 + rnd(0, lointain ? 3.6 : 1.4));
-          addSprite(n, art.spruce, rnd(0.34, 0.6), off, { deco: true });
-        }
-      }
-      for (let n = 10; n < N; n += 26) if (!cotes.has(n + ":-1")) addSprite(n, art.pole, 0.1, -1.32, { deco: true });
-      for (let i = 0; i < 6; i++) {
-        const n = rndInt(40, N - 20), sd = Math.random() < 0.5 ? -1 : 1;
-        if (!cotes.has(n + ":" + sd)) addSprite(n, art.shack, 0.5, sd * rnd(2.6, 4.2), { deco: true });
-      }
-      for (let i = 0; i < 5; i++) {
-        const n = rndInt(40, N - 20), sd = Math.random() < 0.5 ? -1 : 1;
-        if (!cotes.has(n + ":" + sd)) addSprite(n, art.snowman, 0.26, sd * rnd(1.45, 2), { deco: true });
-      }
-
-      // arche de départ et d'arrivée
-      addSprite(FINISH_IDX, art.arch, 2.4, 0, { deco: true });
-
-      // obstacles sur la route : bancs de neige et cônes
-      for (let n = 64; n < N - 30;) {
-        if (Math.abs(n - FINISH_IDX) > 16) {
-          const type = Math.random() < 0.55 ? "pile" : "cones";
-          const off = pick([-0.75, -0.4, 0, 0.4, 0.75]);
-          addSprite(n, type === "pile" ? art.pile : art.cones, type === "pile" ? 0.46 : 0.26, off, { solid: true, hit: false });
-        }
-        n += rndInt(45, 105);
-      }
-    }
-
-    // ---------- Les voitures ----------
-    let racers = [], traffic = [];
-    const gridOffsets = [-0.55, -0.18, 0.18, 0.55];
-    const rivalPct = [0.90, 0.85, 0.80, 0.75];
-
-    function placeCar(car) {
-      car.z = car.zAbs % trackLength;
-      car.percent = percentRemaining(car.z, segLen);
-      findSegment(car.z).cars.push(car);
-    }
-    function findSegment(z) { return segments[Math.floor(z / segLen) % segments.length]; }
-
-    function buildCars() {
-      racers = []; traffic = [];
-      for (let i = 0; i < 4; i++) {
-        const car = {
-          offset: gridOffsets[i], zAbs: playerZ + 260 * (i + 1), speed: 0, pct: rivalPct[i],
-          sprite: art.racers[i], w: 0.22, finished: false, finishTime: 0, rival: true
-        };
-        racers.push(car); placeCar(car);
-      }
-      for (let i = 0; i < 5; i++) {
-        const zAbs = rnd(8000, trackLength - 6000);
-        const car = {
-          offset: pick([-0.55, 0, 0.55]), zAbs: zAbs, speed: maxSpeed * rnd(0.28, 0.4), pct: 0,
-          sprite: art.plow, w: 0.4, plow: true
-        };
-        traffic.push(car); placeCar(car);
-      }
-    }
-
-    // ---------- Etat du jeu ----------
-    let state = "titre";          // titre | compte | course | fin
-    let position = 0, distP = 0, playerX = 0, speed = 0;
-    let turbo = 100, turboActif = false;
-    let raceTime = 0, lapStart = 0, lapNow = 1, countdown = 3, shake = 0, finTimer = 0;
-    let finishedPlace = 0, finishTotal = 0, finishCount = 0;
-    let skyOffset = 0, hillOffset = 0, treeOffset = 0;
-    let nuit = false;
-    const keys = { left: false, right: false, up: false, down: false, turbo: false };
-    let tactile = false;
-
-    function nouvelleCourse() {
-      buildScenery();
-      buildCars();
-      position = 0; distP = 0; playerX = 0; speed = 0;
-      turbo = 100; turboActif = false; raceTime = 0; lapStart = 0; lapNow = 1;
-      shake = 0; finishedPlace = 0; finishCount = 0; finTimer = 0;
-    }
-
-    function demarrerCompteARebours() {
-      nouvelleCourse();
-      state = "compte"; countdown = 3.2;
-      document.getElementById("ecran-titre").hidden = true;
-      document.getElementById("ecran-fin").hidden = true;
-      suivre("course_depart");
-    }
-
-    // ---------- Mise à jour ----------
-    function updateCarOffset(car, carSegment, playerSegment) {
-      const N = segments.length, lookahead = 20;
-      let dir;
-      for (let i = 1; i < lookahead; i++) {
-        const seg = segments[(carSegment.index + i) % N];
-        if (seg === playerSegment && car.speed > speed && overlap(playerX, playerW, car.offset, car.w, 1.2)) {
-          if (playerX > 0.5) dir = -1; else if (playerX < -0.5) dir = 1; else dir = car.offset > playerX ? 1 : -1;
-          return dir / i * (car.speed - speed) / maxSpeed;
-        }
-        for (const other of seg.cars) {
-          if (other !== car && car.speed > other.speed && overlap(car.offset, car.w, other.offset, other.w, 1.2)) {
-            if (other.offset > 0.5) dir = -1; else if (other.offset < -0.5) dir = 1; else dir = car.offset > other.offset ? 1 : -1;
-            return dir / i * (car.speed - other.speed) / maxSpeed;
-          }
-        }
-        for (const s of seg.sprites) {
-          if (s.solid && overlap(car.offset, car.w, s.offset, s.w, 1.3)) {
-            if (s.offset > 0.45) dir = -1; else if (s.offset < -0.45) dir = 1; else dir = car.offset > s.offset ? 1 : -1;
-            return dir / i * 1.6 * (car.speed / maxSpeed);
-          }
-        }
-      }
-      if (car.offset < -0.9) return 0.1;
-      if (car.offset > 0.9) return -0.1;
-      return 0;
-    }
-
-    function updateCars(dt, playerSegment, courseEnCours) {
-      for (const car of racers.concat(traffic)) {
-        const old = findSegment(car.z);
-        car.offset = limit(car.offset + updateCarOffset(car, old, playerSegment) * dt * 60, -1.05, 1.05);
-        if (courseEnCours) {
-          if (car.rival) {
-            const slow = Math.max(0.62, 1 - Math.abs(old.curve) * 0.06);
-            const cible = maxSpeed * car.pct * slow;
-            car.speed += Math.sign(cible - car.speed) * Math.min(Math.abs(cible - car.speed), accel * 0.8 * dt);
-          }
-          car.zAbs += dt * car.speed;
-          if (car.rival && !car.finished && car.zAbs >= FINISH_IDX * segLen + 200 + LAPS * trackLength - 0) {
-            car.finished = true; car.finishTime = raceTime; finishCount++;
-          }
-        }
-        car.z = car.zAbs % trackLength;
-        car.percent = percentRemaining(car.z, segLen);
-        const nw = findSegment(car.z);
-        if (old !== nw) {
-          const i = old.cars.indexOf(car); if (i >= 0) old.cars.splice(i, 1);
-          nw.cars.push(car);
-        }
-      }
-    }
-
-    const FINISH_Z = () => FINISH_IDX * segLen + 200;
-
-    function update(dt) {
-      const N = segments.length;
-      const playerSegment = findSegment(position + playerZ);
-      const speedPercent = speed / maxSpeed;
-      const startPos = position;
-      updateNeige(dt, speedPercent, playerSegment.curve);
-
-      if (state === "titre") {
-        // démonstration : la voiture roule seule
-        speed = maxSpeed * 0.55;
-        distP += dt * speed; position = distP % trackLength;
-        playerX = 0.35 * Math.sin(distP / 9000);
-        updateCars(dt, playerSegment, false);
-        updateBackground(dt, playerSegment, startPos);
-        return;
-      }
-
-      if (state === "compte") {
-        countdown -= dt;
-        updateCars(dt, playerSegment, false);
-        updateBackground(dt, playerSegment, startPos);
-        if (countdown <= 0) { state = "course"; lapStart = 0; }
-        return;
-      }
-
-      const enCourse = state === "course";
-      const up = keys.up || (tactile && enCourse);
-
-      // direction
-      const dx = dt * 2 * speedPercent;
-      if (enCourse) {
-        if (keys.left) playerX -= dx; else if (keys.right) playerX += dx;
-      }
-      playerX -= dx * speedPercent * playerSegment.curve * centrifugal;
-
-      // turbo
-      const veutTurbo = enCourse && keys.turbo;
-      if (veutTurbo && (turboActif || turbo >= 15) && turbo > 0) {
-        turboActif = true; turbo -= 38 * dt;
-        if (turbo <= 0) { turbo = 0; turboActif = false; }
-      } else {
-        turboActif = false; turbo = Math.min(100, turbo + 9 * dt);
-      }
-      const curMax = turboActif ? maxSpeed * 1.35 : maxSpeed;
-
-      // vitesse
-      if (enCourse && up) speed += (turboActif ? accel * 2.2 : accel) * dt;
-      else if (enCourse && keys.down) speed += braking * dt;
-      else speed += (enCourse ? decel : decel * 2.2) * dt;
-
-      if ((playerX < -1 || playerX > 1) && speed > offRoadLimit) speed += offRoadDecel * dt;
-
-      // obstacles (bancs de neige et cônes)
-      if (enCourse) {
-        for (const s of playerSegment.sprites) {
-          if (!s.solid || s.hit) continue;
-          if (overlap(playerX, playerW, s.offset, s.w, 0.8)) {
-            s.hit = true;
-            speed = Math.min(speed, maxSpeed * 0.18);
-            playerX += (playerX > s.offset ? 1 : -1) * 0.12;
-            shake = 0.35; turboActif = false;
-            break;
-          }
-        }
-        // autres voitures
-        for (const car of playerSegment.cars) {
-          if (speed > car.speed && overlap(playerX, playerW, car.offset, car.w, 0.8)) {
-            speed = car.speed * (car.speed / Math.max(speed, 1));
-            let d = car.z - (position + playerZ);
-            if (d > trackLength / 2) d -= trackLength; if (d < -trackLength / 2) d += trackLength;
-            distP += d - 60;
-            shake = Math.max(shake, 0.18);
-            break;
-          }
-        }
-      }
-
-      playerX = limit(playerX, -1.3, 1.3);
-      if (speed > curMax) speed -= maxSpeed * 0.7 * dt;
-      speed = limit(speed, 0, Math.max(curMax, speed > curMax ? speed : 0));
-
-      distP += dt * speed;
-      if (distP < 0) distP = 0;
-      position = distP % trackLength;
-
-      if (enCourse) raceTime += dt;
-      if (shake > 0) shake -= dt;
-
-      // tours et arrivée
-      const zAbs = distP + playerZ;
-      if (enCourse) {
-        const nl = limit(Math.floor((zAbs - FINISH_Z()) / trackLength) + 1, 1, LAPS);
-        if (nl !== lapNow && zAbs >= FINISH_Z()) { lapNow = nl; lapStart = raceTime; }
-        if (zAbs >= FINISH_Z() + LAPS * trackLength) {
-          state = "fin"; finishedPlace = finishCount + 1; finishTotal = raceTime; finTimer = 1.1;
-          suivre(finishedPlace === 1 ? "course_gagnee" : "course_perdue", { place: finishedPlace });
-        }
-      }
-      if (state === "fin") {
-        finTimer -= dt;
-        if (finTimer <= 0 && document.getElementById("ecran-fin").hidden) montrerFin();
-      }
-
-      updateCars(dt, playerSegment, state === "course" || state === "fin");
-      updateBackground(dt, playerSegment, startPos);
-    }
-
-    function updateBackground(dt, playerSegment, startPos) {
-      let dp = position - startPos; if (dp < -trackLength / 2) dp += trackLength; if (dp > trackLength / 2) dp -= trackLength;
-      const c = playerSegment.curve * dp / segLen;
-      skyOffset = increase(skyOffset, 0.0010 * c, 1);
-      hillOffset = increase(hillOffset, 0.0020 * c, 1);
-      treeOffset = increase(treeOffset, 0.0034 * c, 1);
-    }
-
-    // ---------- La neige qui tombe ----------
-    const flocons = [];
-    for (let i = 0; i < 150; i++) flocons.push({ x: rnd(0, W), y: rnd(0, VH), v: rnd(40, 110), s: Math.random() < 0.2 ? 2 : 1, d: rnd(-12, 12) });
-    function updateNeige(dt, speedPercent, curve) {
-      for (const f of flocons) {
-        f.y += f.v * dt * (1 + speedPercent * 1.2);
-        f.x += (f.d - curve * speedPercent * 55) * dt;
-        if (f.y > VH) { f.y = -2; f.x = rnd(0, W); }
-        if (f.x < -3) f.x += W + 6; if (f.x > W + 3) f.x -= W + 6;
-      }
-    }
-
-    // ---------- Dessin ----------
-    function polygon(x1, y1, x2, y2, x3, y3, x4, y4, color) {
-      ctx.fillStyle = color; ctx.beginPath();
-      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.lineTo(x4, y4); ctx.closePath(); ctx.fill();
-    }
-
-    function project(p, camX, camY, camZ) {
-      p.camera.x = (p.world.x || 0) - camX;
-      p.camera.y = p.world.y - camY;
-      p.camera.z = p.world.z - camZ;
-      p.screen.scale = cameraDepth / p.camera.z;
-      p.screen.x = Math.round((W / 2) + (p.screen.scale * p.camera.x * W / 2));
-      p.screen.y = Math.round((VH / 2) - (p.screen.scale * p.camera.y * VH / 2));
-      p.screen.w = Math.round(p.screen.scale * roadWidth * W / 2);
-    }
-
-    function renderSegment(seg, x1, y1, w1, x2, y2, w2, fog, pal) {
-      const r1 = w1 / Math.max(6, 2 * lanes), r2 = w2 / Math.max(6, 2 * lanes);
-      const l1 = w1 / Math.max(32, 8 * lanes), l2 = w2 / Math.max(32, 8 * lanes);
-      const alt = seg.alt;
-      ctx.fillStyle = pal.grass[alt]; ctx.fillRect(0, y2, W, y1 - y2);
-      polygon(x1 - w1 - r1, y1, x1 - w1, y1, x2 - w2, y2, x2 - w2 - r2, y2, pal.rumble[alt]);
-      polygon(x1 + w1 + r1, y1, x1 + w1, y1, x2 + w2, y2, x2 + w2 + r2, y2, pal.rumble[alt]);
-      if (seg.index === FINISH_IDX || seg.index === FINISH_IDX + 1) {
-        const cases = 10;
-        for (let i = 0; i < cases; i++) {
-          const a1 = x1 - w1 + (2 * w1 * i) / cases, b1 = x1 - w1 + (2 * w1 * (i + 1)) / cases;
-          const a2 = x2 - w2 + (2 * w2 * i) / cases, b2 = x2 - w2 + (2 * w2 * (i + 1)) / cases;
-          polygon(a1, y1, b1, y1, b2, y2, a2, y2, (i + seg.index) % 2 ? "#f4f4f4" : "#14161a");
-        }
-      } else {
-        polygon(x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, pal.road[alt]);
-        if (!alt) {
-          const lw1 = w1 * 2 / lanes, lw2 = w2 * 2 / lanes;
-          let lx1 = x1 - w1 + lw1, lx2 = x2 - w2 + lw2;
-          for (let lane = 1; lane < lanes; lane++, lx1 += lw1, lx2 += lw2)
-            polygon(lx1 - l1 / 2, y1, lx1 + l1 / 2, y1, lx2 + l2 / 2, y2, lx2 - l2 / 2, y2, pal.lane);
-        }
-      }
-      if (fog < 1) {
-        ctx.globalAlpha = 1 - fog; ctx.fillStyle = pal.fog; ctx.fillRect(0, y2, W, y1 - y2); ctx.globalAlpha = 1;
-      }
-    }
-
-    function drawSprite(img, wRel, scale, destX, destY, clipY, smooth) {
-      const destW = wRel * roadWidth * scale * W / 2;
-      if (destW < 1.5) return;
-      const destH = destW * (img.height / img.width);
-      destX -= destW / 2; destY -= destH;
-      const clipH = clipY ? Math.max(0, destY + destH - clipY) : 0;
-      if (clipH >= destH) return;
-      ctx.imageSmoothingEnabled = !!smooth;
-      ctx.drawImage(img, 0, 0, img.width, img.height - (img.height * clipH / destH), destX, destY, destW, destH - clipH);
-    }
-
-    function drawLayer(img, rotation, y) {
-      const sx = Math.floor(rotation * img.width);
-      ctx.drawImage(img, -sx, y);
-      ctx.drawImage(img, img.width - sx, y);
-    }
-
-    function render() {
-      const pal = nuit ? PAL.nuit : PAL.jour;
-      const bg = nuit ? BG.nuit : BG.jour;
-      const N = segments.length;
-      ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      if (shake > 0) ctx.translate(Math.round(rnd(-3, 3)), Math.round(rnd(-2, 2)));
-
-      // fond : ciel, montagnes, forêt
-      ctx.drawImage(bg.sky, 0, 0);
-      ctx.fillStyle = pal.ground; ctx.fillRect(0, VH / 2 + 8, W, VH);
-      drawLayer(bg.far, hillOffset, VH / 2 + 8 - bg.far.height);
-      drawLayer(bg.near, treeOffset, VH / 2 + 8 - bg.near.height);
-
-      // route
-      const baseSegment = findSegment(position);
-      const basePercent = percentRemaining(position, segLen);
-      const pSeg = findSegment(position + playerZ);
-      const pPercent = percentRemaining(position + playerZ, segLen);
-      const playerY = interpolate(pSeg.p1.world.y, pSeg.p2.world.y, pPercent);
-      let maxy = VH, x = 0, dx = -(baseSegment.curve * basePercent);
-
-      for (let n = 0; n < drawDistance; n++) {
-        const seg = segments[(baseSegment.index + n) % N];
-        seg.looped = seg.index < baseSegment.index;
-        seg.fog = 1 / Math.pow(Math.E, (n / drawDistance) * (n / drawDistance) * fogDensity);
-        seg.clip = maxy;
-        const camZ = position - (seg.looped ? trackLength : 0);
-        project(seg.p1, (playerX * roadWidth) - x, playerY + cameraHeight, camZ);
-        project(seg.p2, (playerX * roadWidth) - x - dx, playerY + cameraHeight, camZ);
-        x += dx; dx += seg.curve;
-        if (seg.p1.camera.z <= cameraDepth || seg.p2.screen.y >= seg.p1.screen.y || seg.p2.screen.y >= maxy) continue;
-        renderSegment(seg, seg.p1.screen.x, seg.p1.screen.y, seg.p1.screen.w, seg.p2.screen.x, seg.p2.screen.y, seg.p2.screen.w, seg.fog, pal);
-        maxy = seg.p1.screen.y;
-      }
-
-      // voitures et décor, de loin vers près
-      for (let n = drawDistance - 1; n > 0; n--) {
-        const seg = segments[(baseSegment.index + n) % N];
-        for (const car of seg.cars) {
-          const scale = interpolate(seg.p1.screen.scale, seg.p2.screen.scale, car.percent);
-          const sx = interpolate(seg.p1.screen.x, seg.p2.screen.x, car.percent) + (scale * car.offset * roadWidth * W / 2);
-          const sy = interpolate(seg.p1.screen.y, seg.p2.screen.y, car.percent);
-          if (seg.p1.camera.z > cameraDepth) drawSprite(car.sprite, car.w, scale, sx, sy, seg.clip, false);
-        }
-        for (const s of seg.sprites) {
-          if (!(seg.p1.camera.z > 300)) continue;
-          const scale = seg.p1.screen.scale;
-          const sx = seg.p1.screen.x + (scale * s.offset * roadWidth * W / 2);
-          drawSprite(s.img, s.w, scale, sx, seg.p1.screen.y, seg.clip, !!s.board);
-        }
-      }
-
-      // la voiture du joueur
-      {
-        const bounce = (1.5 * Math.random() * (speed / maxSpeed)) * (turboActif ? 2 : 1);
-        const w = 150, h = w * art.player.height / art.player.width;
-        const steer = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(art.player, Math.round(W / 2 - w / 2 + steer * 3), Math.round(VH - h - 2 + bounce), w, h);
-        if (turboActif) {
-          ctx.fillStyle = "#ffb13a"; ctx.fillRect(W / 2 - 20, VH - 8, 8, 6 + Math.random() * 8); ctx.fillRect(W / 2 + 12, VH - 8, 8, 6 + Math.random() * 8);
-        }
-      }
-
-      // neige qui tombe
-      ctx.fillStyle = nuit ? "#dbe6ff" : "#ffffff";
-      for (const f of flocons) ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
-
-      if (pal.overlay) { ctx.fillStyle = pal.overlay; ctx.fillRect(0, 0, W, VH); }
-      ctx.restore();
-
-      renderHUD(pSeg);
-      renderMessages();
-    }
-
-    // ---------- Tableau de bord ----------
-    function lcd(x, y, w, h, texte, couleur, taille) {
-      ctx.fillStyle = "#06122a"; ctx.fillRect(x, y, w, h);
-      ctx.strokeStyle = "#7f93b5"; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-      ctx.fillStyle = couleur || "#cfe8ff"; ctx.font = "bold " + (taille || 13) + 'px "Courier New", monospace';
-      ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(texte, x + w - 5, y + h / 2 + 1);
-    }
-
-    function etiquette(x, y, texte) {
-      ctx.fillStyle = "#e9eef6"; ctx.font = 'bold 10px "Courier New", monospace';
-      ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(texte, x, y);
-    }
-
-    function rangPlayer() {
-      const zp = distP + playerZ;
-      let r = 1;
-      for (const c of racers) if (c.zAbs > zp) r++;
-      return r;
-    }
-
-    function renderHUD(pSeg) {
-      const y0 = VH;
-      ctx.fillStyle = "#23272f"; ctx.fillRect(0, y0, W, HUD_H);
-      ctx.fillStyle = "#4a5160"; ctx.fillRect(0, y0, W, 3);
-      ctx.fillStyle = "#12141a"; ctx.fillRect(0, y0 + 3, W, 1);
-
-      // portrait du pilote (avec sa tuque)
-      ctx.fillStyle = "#0a0c12"; ctx.fillRect(10, y0 + 10, 66, 66);
-      ctx.strokeStyle = "#8a93a6"; ctx.strokeRect(10.5, y0 + 10.5, 65, 65);
-      ctx.fillStyle = "#1f6fd0"; ctx.fillRect(24, y0 + 28, 38, 40);
-      ctx.fillStyle = "#16508f"; ctx.fillRect(24, y0 + 60, 38, 8);
-      ctx.fillStyle = "#101420"; ctx.fillRect(28, y0 + 40, 30, 12);
-      ctx.fillStyle = "#cfe8ff"; ctx.fillRect(31, y0 + 43, 7, 3); ctx.fillRect(48, y0 + 43, 7, 3);
-      ctx.fillStyle = "#e0262c"; ctx.fillRect(22, y0 + 18, 42, 14);
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(22, y0 + 26, 42, 4);
-      ctx.fillRect(38, y0 + 12, 8, 8);
-      ctx.fillStyle = "#e0262c"; ctx.fillRect(40, y0 + 14, 4, 4);
-
-      const kmh = Math.round(speed / maxSpeed * 260);
-      const gear = limit(1 + Math.floor(speed / maxSpeed * 4.99), 1, 5);
-
-      // puissance (turbo)
-      etiquette(90, y0 + 16, "PUISS.");
-      const segsBar = 20;
-      for (let i = 0; i < segsBar; i++) {
-        const on = i < Math.round(turbo / 100 * segsBar);
-        const col = i < 7 ? "#ff5a3c" : i < 14 ? "#ffd23c" : "#4ddc6a";
-        ctx.fillStyle = on ? col : "#2c3340"; ctx.fillRect(138 + i * 11, y0 + 10, 9, 12);
-      }
-
-      etiquette(90, y0 + 40, "VITESSE");
-      lcd(146, y0 + 32, 110, 16, kmh + " km/h", "#cfe8ff", 13);
-      etiquette(270, y0 + 40, "RAPPORT");
-      lcd(326, y0 + 32, 32, 16, String(gear), "#ffd23c", 13);
-
-      etiquette(90, y0 + 64, "TEMPS");
-      lcd(146, y0 + 56, 110, 16, fmtTemps(Math.max(0, raceTime - lapStart)), "#cfe8ff", 13);
-      etiquette(270, y0 + 64, "TURBO");
-      lcd(326, y0 + 56, 32, 16, String(Math.round(turbo)), turboActif ? "#ff9a3c" : "#4ddc6a", 13);
-
-      // tour et position
-      etiquette(384, y0 + 16, "TOUR");
-      lcd(384, y0 + 24, 76, 24, limit(lapNow, 1, LAPS) + " / " + LAPS, "#cfe8ff", 16);
-      etiquette(478, y0 + 16, "POSITION");
-      const rang = state === "fin" && finishedPlace ? finishedPlace : rangPlayer();
-      lcd(478, y0 + 24, 84, 24, rang + " / 5", rang === 1 ? "#4ddc6a" : "#ffd23c", 16);
-      etiquette(574, y0 + 16, "TOTAL");
-      lcd(574, y0 + 24, 58, 24, fmtTemps(state === "fin" ? finishTotal : raceTime).replace(/"\d\d$/, ""), "#cfe8ff", 13);
-
-      // barre de message : la phrase du prochain panneau
-      ctx.fillStyle = "#0a1a38"; ctx.fillRect(384, y0 + 56, 248, 18);
-      ctx.strokeStyle = "#7f93b5"; ctx.strokeRect(384.5, y0 + 56.5, 247, 17);
-      let phrase = "";
-      const N = segments.length;
-      for (let i = 2; i < 90 && !phrase; i++) {
-        const seg = segments[(pSeg.index + i) % N];
-        for (const s of seg.sprites) if (s.board) { phrase = s.phrase; break; }
-      }
-      if (phrase) {
-        ctx.save(); ctx.beginPath(); ctx.rect(386, y0 + 57, 244, 16); ctx.clip();
-        ctx.fillStyle = "#9fd0ff"; ctx.font = 'bold 11px "Courier New", monospace';
-        ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        const t = phrase.length > 40 ? phrase.slice(0, 39) + "…" : phrase;
-        ctx.fillText(t, 390, y0 + 66);
-        ctx.restore();
-      }
-    }
-
-    function renderMessages() {
-      if (state === "compte") {
-        const n = Math.ceil(countdown - 0.2);
-        const txt = n > 0 ? String(n) : "GO!";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.font = 'bold 84px "Courier New", monospace';
-        ctx.fillStyle = "#1b3a63"; ctx.fillText(txt, W / 2 + 4, 104);
-        ctx.fillStyle = n > 0 ? "#ffd23c" : "#4ddc6a"; ctx.fillText(txt, W / 2, 100);
-      } else if (state === "course" && raceTime < 0.9) {
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.font = 'bold 84px "Courier New", monospace';
-        ctx.fillStyle = "#1b3a63"; ctx.fillText("GO!", W / 2 + 4, 104);
-        ctx.fillStyle = "#4ddc6a"; ctx.fillText("GO!", W / 2, 100);
-      }
-    }
-
-    // ---------- Ecrans ----------
-    function montrerFin() {
-      const ecran = document.getElementById("ecran-fin");
-      const titre = document.getElementById("fin-titre");
-      const texte = document.getElementById("fin-texte");
-      const form = document.getElementById("form-phrase");
-      const statut = document.getElementById("statut-phrase");
-      statut.textContent = "";
-      document.getElementById("champ-phrase").value = "";
-      const ordinal = ["", "1re", "2e", "3e", "4e", "5e"][finishedPlace] || finishedPlace + "e";
-      if (finishedPlace === 1) {
-        titre.textContent = "Victoire!";
-        texte.textContent = "Tu finis 1re place en " + fmtTemps(finishTotal) + ". Tu peux rajouter une phrase sur les panneaux :";
-        form.hidden = false;
-        document.getElementById("btn-ajouter").disabled = false;
-      } else {
-        titre.textContent = "Perdu...";
-        texte.textContent = "Tu finis en " + ordinal + " place sur 5, en " + fmtTemps(finishTotal) + ". Il faut arriver premier pour rajouter une phrase.";
-        form.hidden = true;
-      }
-      ecran.hidden = false;
-      if (finishedPlace === 1) setTimeout(() => { try { document.getElementById("champ-phrase").focus(); } catch (e) {} }, 50);
-    }
-
-    document.getElementById("form-phrase").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const champ = document.getElementById("champ-phrase");
-      const statut = document.getElementById("statut-phrase");
-      const bouton = document.getElementById("btn-ajouter");
-      const texte = champ.value.trim();
-      if (!texte) { statut.textContent = "Écris quelque chose!"; return; }
-      if (!window.hyrAjouter) { statut.textContent = "Hors ligne : impossible d'enregistrer pour le moment."; return; }
-      bouton.disabled = true;
-      statut.textContent = "Envoi...";
-      let r;
-      try { r = await window.hyrAjouter(texte); } catch (err) { r = { ok: false, msg: "Erreur d'envoi." }; }
-      if (r.ok) {
-        phraseGagnante = texte;
-        statut.textContent = "Ajouté! Ta phrase sera sur les panneaux à la prochaine course.";
-        document.getElementById("form-phrase").hidden = true;
-        suivre("phrase_ajoutee");
-      } else {
-        statut.textContent = r.msg || "Erreur d'envoi.";
-        bouton.disabled = false;
-      }
-    });
-
-    document.getElementById("btn-depart").addEventListener("click", demarrerCompteARebours);
-    document.getElementById("btn-rejouer").addEventListener("click", demarrerCompteARebours);
-
-    // ---------- Clavier et boutons tactiles ----------
-    const MAP = {
-      ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
-      ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
-      Space: "turbo", ShiftLeft: "turbo", ShiftRight: "turbo"
-    };
-    function enChamp(e) { const t = e.target && e.target.tagName; return t === "TEXTAREA" || t === "INPUT"; }
-    window.addEventListener("keydown", (e) => {
-      if (enChamp(e)) return;
-      if (state === "titre" && (e.code === "Enter" || e.code === "Space")) { e.preventDefault(); demarrerCompteARebours(); return; }
-      const k = MAP[e.code];
-      if (k) { keys[k] = true; if (state !== "fin" || e.code.indexOf("Arrow") === 0 || e.code === "Space") e.preventDefault(); }
-    });
-    window.addEventListener("keyup", (e) => { const k = MAP[e.code]; if (k) keys[k] = false; });
-    window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
-
-    function lierBouton(id, cle) {
-      const b = document.getElementById(id);
-      const on = (e) => { e.preventDefault(); keys[cle] = true; b.classList.add("on"); try { b.setPointerCapture(e.pointerId); } catch (x) {} };
-      const off = (e) => { e.preventDefault(); keys[cle] = false; b.classList.remove("on"); };
-      b.addEventListener("pointerdown", on);
-      b.addEventListener("pointerup", off);
-      b.addEventListener("pointercancel", off);
-      b.addEventListener("lostpointercapture", off);
-      b.addEventListener("contextmenu", (e) => e.preventDefault());
-    }
-    lierBouton("t-gauche", "left"); lierBouton("t-droite", "right"); lierBouton("t-frein", "down"); lierBouton("t-turbo", "turbo");
-
-    tactile = window.matchMedia("(pointer: coarse)").matches;
-    if (tactile) {
-      document.body.classList.add("tactile");
-      document.getElementById("aide-titre").textContent = "Touche ◀ ▶ pour tourner, TURBO pour accélérer. La voiture avance toute seule.";
-    }
-
-    // ---------- Menu Games, mode nuit ----------
-    const btnGames = document.getElementById("btn-games");
-    const listeGames = document.getElementById("liste-games");
-    btnGames.addEventListener("click", (e) => {
-      e.stopPropagation();
-      listeGames.hidden = !listeGames.hidden;
-      btnGames.setAttribute("aria-expanded", String(!listeGames.hidden));
-    });
-    document.addEventListener("click", () => { listeGames.hidden = true; btnGames.setAttribute("aria-expanded", "false"); });
-
-    const btnTheme = document.getElementById("btn-theme");
-    function appliquerTheme(n) {
-      nuit = n;
-      btnTheme.textContent = nuit ? "Mode jour" : "Mode nuit";
-      try { localStorage.setItem("heyyorespect_theme", nuit ? "dark" : "light"); } catch (e) {}
-    }
-    try { nuit = localStorage.getItem("heyyorespect_theme") === "dark"; } catch (e) {}
-    appliquerTheme(nuit);
-    btnTheme.addEventListener("click", () => { appliquerTheme(!nuit); suivre(nuit ? "mode_nuit" : "mode_jour"); });
-
-    // ---------- Démarrage et boucle ----------
-    buildTrack();
-    nouvelleCourse();
-    racers = []; traffic = [];
-    for (const s of segments) s.cars = [];
-    state = "titre";
-
-    let last = performance.now(), acc = 0;
-    function frame(now) {
-      acc += Math.min(1, (now - last) / 1000);
-      last = now;
-      let guard = 0;
-      while (acc > FPS_STEP && guard++ < 10) { update(FPS_STEP); acc -= FPS_STEP; }
-      if (guard >= 10) acc = 0;
-      render();
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-
-    // quand les phrases de Firebase arrivent, le titre se met à jour tout seul à la prochaine course
-    if (location.hash === "#debug") {
-      window.__jeu = {
-        update: update, render: render, keys: keys,
-        get state() { return state; }, get place() { return finishedPlace; },
-        get info() { return { position: position, distP: distP, speed: speed, playerX: playerX, raceTime: raceTime, lap: lapNow, trackLength: trackLength, zAbs: distP + playerZ, finish: FINISH_Z() + LAPS * trackLength }; },
-        get racers() { return racers.map((c) => ({ z: c.zAbs, speed: c.speed, finished: c.finished })); },
-        get segments() { return segments; },
-        start: demarrerCompteARebours, setNuit: appliquerTheme,
-        teleport: function (d) { distP = d; position = d % trackLength; }
-      };
-    }
-  })();
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { chargerPhrasesVisiteurs } from "./phrases-cache.js";
-
-    const firebaseConfig = {
+    for(const l of lignes){ d.textContent += l+"\n"; await attendre(380+Math.random()*260); }
+    await attendre(700); d.style.opacity="0"; await attendre(650); d.remove();
+    log("accès distant terminé");
+  }
+
+  async function dechirure(){
+    scene.classList.add("tear"); log("signal perdu"); await attendre(700); scene.classList.remove("tear");
+  }
+
+  async function popup(){
+    const [url,nom] = pick(POPUPS);
+    await dechirure();
+    log("connexion distante : "+nom);
+    const p=document.createElement("div"); p.id="popup";
+    const b=document.createElement("div"); b.className="barre";
+    b.innerHTML='<span></span><span>● REC</span>'; b.firstChild.textContent=nom;
+    const fr=document.createElement("iframe"); fr.src=url; fr.title=nom;
+    p.appendChild(b); p.appendChild(fr); document.body.appendChild(p);
+    await attendre(rnd(6500,10500));
+    p.classList.add("dissout"); await attendre(1450);
+    fr.src="about:blank"; p.remove();
+    log("connexion fermée de l'extérieur");
+    if(Math.random()<.4) await redemarrage();
+  }
+
+  async function redemarrage(){
+    const n=document.getElementById("noir");
+    n.style.opacity="1"; await attendre(800);
+    fond.textContent=""; nbMotsFond=0; journal.textContent="";
+    phraseEl.textContent=""; derniere=""; clics.length=0; idxRep=0;
+    niveau = Math.floor(niveau*.25);
+    document.body.dataset.stage = String(stage());
+    document.title = titreOrig;
+    await attendre(500); n.style.opacity="0"; await attendre(700);
+    log("session redémarrée");
+  }
+  window.__fond = {get niveau(){return niveau;}, get stage(){return stage();}, evt: declencher};
+
+  // menu
+  const bg=document.getElementById("btn-games"), lg=document.getElementById("liste-games");
+  bg.addEventListener("click",e=>{e.stopPropagation();lg.hidden=!lg.hidden;bg.setAttribute("aria-expanded",String(!lg.hidden));});
+  document.addEventListener("click",()=>{lg.hidden=true;});
+
+  // boîte d'ajout
+  const ta=document.getElementById("nouvelle-phrase");
+  ta.addEventListener("input",()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,window.innerHeight*.3)+"px";});
+  const st_=document.getElementById("statut-ajout");
+  document.getElementById("btn-ajouter").addEventListener("click", async ()=>{
+    const t=ta.value.trim();
+    if(!t){st_.textContent="Écris quelque chose.";return;}
+    if(!window.hyrAjouter){st_.textContent="Hors ligne.";return;}
+    st_.textContent="...";
+    let r; try{r=await window.hyrAjouter(t);}catch(e){r={ok:false,msg:"Erreur d'envoi."};}
+    if(r.ok){st_.textContent="Ajouté.";ta.value="";ta.style.height="auto";suivre("phrase_ajoutee");}
+    else st_.textContent=r.msg||"Erreur d'envoi.";
+  });
+
+  // départ : écran noir, juste le bouton. La première phrase arrive au premier clic.
+  
+})();
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { chargerPhrasesVisiteurs } from "./phrases-cache.js";
+
+  const firebaseConfig = {
       apiKey: "AIzaSyCaEt0jXqxHYDntRM5wELKi3JBWOGW_hSw",
       authDomain: "heyyorespect-7c129.firebaseapp.com",
       projectId: "heyyorespect-7c129",
@@ -1451,40 +466,30 @@
       measurementId: "G-K7ZNGR0PZP"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const phrasesRef = collection(db, "phrases");
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const phrasesRef = collection(db, "phrases");
+  const LIEN_INTERDIT = /(https?:|www\.|\.(com|net|org|ru|xyz|io|cc|top|link|club|site|online|onion)\b)/i;
 
-    // Mêmes liens refusés que dans les règles Firestore (qui restent la vraie protection)
-    const LIEN_INTERDIT = /(https?:|www\.|\.(com|net|org|ru|xyz|io|cc|top|link|club|site|online|onion)\b)/i;
+  (async () => {
+    try {
+      const v = await chargerPhrasesVisiteurs(db);
+      window.hyrPhrases = [...new Set([...window.hyrPhrases, ...v])];
+    } catch (e) {}
+  })();
 
-    // Les phrases de départ sont déjà dans la page ; on y ajoute celles des visiteurs (avec le cache du navigateur)
-    (async () => {
-      try {
-        const visiteurs = await chargerPhrasesVisiteurs(db);
-        window.hyrPhrases = [...new Set([...window.hyrPhrases, ...visiteurs])];
-      } catch (err) {
-        // hors ligne : on garde les phrases de départ
-      }
-    })();
-
-    // Appelé par le jeu quand le joueur a gagné
-    window.hyrAjouter = async function (texte) {
-      const propre = String(texte).trim();
-      if (!propre) return { ok: false, msg: "Écris quelque chose!" };
-      if (propre.length > 150) return { ok: false, msg: "150 caractères maximum." };
-      if (LIEN_INTERDIT.test(propre)) return { ok: false, msg: "Les liens ne sont pas permis." };
-      if (window.hyrPhrases.some((p) => String(p).toLowerCase() === propre.toLowerCase())) {
-        return { ok: false, msg: "Cette phrase existe déjà. Essaie-en une autre!" };
-      }
-      try {
-        await addDoc(phrasesRef, { texte: propre, creeLe: serverTimestamp() });
-        window.hyrPhrases = [...window.hyrPhrases, propre];
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, msg: "Erreur d'envoi." };
-      }
-    };
-  </script>
+  window.hyrAjouter = async function (texte) {
+    const p = String(texte).trim();
+    if (!p) return { ok: false, msg: "Écris quelque chose." };
+    if (p.length > 150) return { ok: false, msg: "150 caractères maximum." };
+    if (LIEN_INTERDIT.test(p)) return { ok: false, msg: "Les liens ne sont pas permis." };
+    if (window.hyrPhrases.some(x => String(x).toLowerCase() === p.toLowerCase())) return { ok: false, msg: "Déjà dans la liste." };
+    try {
+      await addDoc(phrasesRef, { texte: p, creeLe: serverTimestamp() });
+      window.hyrPhrases = [...window.hyrPhrases, p];
+      return { ok: true };
+    } catch (e) { return { ok: false, msg: "Erreur d'envoi." }; }
+  };
+</script>
 </body>
 </html>
