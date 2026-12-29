@@ -752,8 +752,11 @@
     if(leg){ const l=document.createElement("div"); l.id="legende"; l.textContent=leg.length>46?leg.slice(0,45)+"…":leg; document.getElementById("centre").appendChild(l); }
     else if(Math.random()<.35){ const l=document.createElement("div"); l.id="legende"; l.textContent=Math.random()<.5?pick(bagMots()):"IMG_"+Math.floor(rnd(1000,9999))+".jpg"; document.getElementById("centre").appendChild(l); }
     suivre("image_saut");
-    sautTimer=setTimeout(effacerSaut, spec ? rnd(3500,7000) : rnd(1200,5500));
+    // l'image reste jusqu'à ce que la personne touche l'écran ou clique
+    sautPret=false; setTimeout(()=>{ if(sautEl===im) sautPret=true; }, 450);
   }
+  let sautPret=false;
+  document.addEventListener("pointerdown",()=>{ if(sautEl && sautPret){ sautPret=false; effacerSaut(); } }, true);
 
   async function flashImage(){
     const n=1+Math.floor(Math.random()*3);
