@@ -21,6 +21,8 @@
   @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
 
   #menu-games{position:fixed;top:8px;left:8px;z-index:30}
+  #lien-chat{color:#777;text-decoration:none;border:1px solid #333;font-size:.8rem;padding:3px 10px;display:inline-block}
+  @media (hover:hover){#lien-chat:hover{color:#ccc;border-color:#777}}
   #btn-games{background:none;border:1px solid #333;color:#777;font:inherit;font-size:.8rem;padding:3px 10px;cursor:pointer}
   @media (hover:hover){#btn-games:hover{color:#ccc;border-color:#777}}
   #liste-games{display:flex;flex-direction:column;margin-top:3px;min-width:150px;background:#0b0b0b;border:1px solid #333}
@@ -184,16 +186,7 @@
 
 <div id="liens"></div>
 <div id="noir"></div>
-<div id="menu-games">
-  <button id="btn-games" type="button" aria-expanded="false">Games</button>
-  <div id="liste-games" hidden>
-    <a href="/course.html">Course d'hiver</a>
-    <a href="/chat.html">Chat</a>
-    <a href="/games/">Shoot Em Up</a>
-    <a href="/musee.html">Musée</a>
-    <a href="/intro.html">Star Wars</a>
-  </div>
-</div>
+<div id="menu-games"><a id="lien-chat" href="/chat.html">Chat</a></div>
 
 <div id="ajout">
   <textarea id="nouvelle-phrase" rows="1" maxlength="150" placeholder="Ajouter une phrase..."></textarea>
@@ -462,16 +455,15 @@
 
   // ---- événements : chaque clic peut déclencher quelque chose ----
   let evenementActif = false;
-  const POPUPS = [["/course.html","course_0417.exe"],["/games/","tir_0417.exe"],["/musee.html","salle_0417.exe"]];
+  const POPUPS = [];
   const attendre = ms => new Promise(r=>setTimeout(r,ms));
 
   let dernierEvt = "";
   function declencher(forcer){
     if(!forcer && (evenementActif || niveau<3)) return;
     if(!forcer && Math.random() > Math.min(.4, .03 + niveau*.007)) return;
-    const tous = {terminal,dechirure,popup,redemarrage,xp,telephone,image:flashImage,mirroir,pluie,gros,crash,bouton:()=>deplacerBouton(),faux,lien,dialogue,login:dialogueConnexion,page:()=>ouvrirPage()};
+    const tous = {terminal,dechirure,redemarrage,xp,telephone,image:flashImage,mirroir,pluie,gros,crash,bouton:()=>deplacerBouton(),faux,lien,dialogue,login:dialogueConnexion,page:()=>ouvrirPage()};
     let liste = [["terminal",.35],["dechirure",1.4],["image",1.6],["mirroir",.8],["pluie",.6],["gros",.9],["crash",.3],["bouton",1],["faux",.4],["lien",.9],["dialogue",.4],["login",.4],["page",.6]];
-    if(niveau>=8) liste.push(["popup",.35]);
     if(niveau>=12) liste.push(["redemarrage",.25],["xp",.3],["telephone",.3]);
     let nom;
     if(forcer && tous[forcer]) nom = forcer;
@@ -896,8 +888,8 @@
 
   // un lien qui apparaît n'importe où
   function lien(){
-    const dest=pick([["/course.html","course"],["/chat.html","chat"],["/musee.html","salle"],["/games/","tir"],["/intro.html","intro"]]);
-    const a=document.createElement("a"); a.className="lien-pop"; a.href=dest[0];
+    const dest=pick([["#","dossier"],["#","journal"],["#","fichier"],["#","archive"]]);
+    const a=document.createElement("a"); a.className="lien-pop"; a.href="#"; a.addEventListener("click",e=>{ e.preventDefault(); allerAlea(); });
     a.textContent=pick(["clique ici","suite →","voir","→ "+code(),"ne clique pas","fichier "+code()+" ("+dest[1]+")","il y a autre chose"]);
     a.style.fontSize=rnd(13,26)+"px"; document.body.appendChild(a);
     const r=a.getBoundingClientRect(), pos=posLibre(r.width,r.height); a.style.left=pos.x+"px"; a.style.top=pos.y+"px";
@@ -924,14 +916,30 @@
   // ================= pages internes : des liens partout, des fausses connexions Windows XP =================
   const esc = x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const PAGES = ["ouverture","connexion","activation","bleu","dossier","texte"];
-  const JEUX = [["/course.html","course"],["/chat.html","chat"],["/musee.html","salle"],["/games/","tir"],["/intro.html","intro"]];
+  
   const TEXTES_LIEN = ["dossier 0417-B","ouvrir une session","mot de passe oublié?","archive","activer","contact","carte du site","fichiers récents","aide","suite →","voir","ne clique pas","retrouver mon compte","session invité","0417-B","panneau de configuration","corbeille","documents partagés"];
   let pageEl = null;
   function fermerPage(){ if(pageEl){ pageEl.remove(); pageEl=null; } }
 
   // un lien tiré au hasard : une autre page du site, ou plus rarement un des jeux
+  // destinations externes : étranges mais inoffensives (jamais les jeux du site)
+  const SITES_EXT = [
+    "https://en.wikipedia.org/wiki/Special:Random","https://fr.wikipedia.org/wiki/Sp%C3%A9cial:Page_au_hasard",
+    "https://theuselessweb.com/","https://www.wikihow.com/Special:Randomizer",
+    "https://apod.nasa.gov/apod/random_apod.html","https://www.zombo.com/",
+    "https://pointerpointer.com/","https://cat-bounce.com/","https://hackertyper.net/",
+    "https://www.mapcrunch.com/","https://radio.garden/","https://eelslap.com/",
+    "https://www.window-swap.com/","http://www.staggeringbeauty.com/","https://archive.org/web/"
+  ];
   function allerAlea(){
-    if(Math.random()<.22){ const j=pick(JEUX); location.href=j[0]; return; }
+    const geste = !navigator.userActivation || navigator.userActivation.isActive;
+    if(geste && Math.random()<.5){
+      const u=pick(SITES_EXT);
+      log("redirection : "+u.replace(/^https?:\/\//,"").split("/")[0]);
+      const a=document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; a.style.display="none";
+      document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
     ouvrirPage(pick(PAGES));
   }
   function lienAlea(txt){
@@ -1081,7 +1089,6 @@
         a.addEventListener("click",e=>{ e.preventDefault(); montrerImagePage(d,nom); }); r.appendChild(a); const sz=document.createElement("span"); sz.style.opacity=".6"; sz.textContent=Math.floor(rnd(40,900))+" Ko"; r.appendChild(sz); d.appendChild(r);
       }
       for(const nom of ["journal.txt","connexion.exe",(Math.random()<.18?pick(["bonjour.txt","0417.txt","derrière.txt","ne_pas_ouvrir.txt"]):"LISEZMOI.txt")]){ const r=document.createElement("div"); r.className="fichier"; r.appendChild(lienAlea(nom)); d.appendChild(r); }
-      const jr=document.createElement("div"); jr.className="fichier"; const aj=document.createElement("a"); aj.textContent="jeux\\"+pick(JEUX)[1]+".exe"; aj.href="#"; aj.addEventListener("click",e=>{e.preventDefault(); location.href=pick(JEUX)[0];}); jr.appendChild(aj); d.appendChild(jr);
       connexes(d); return d;
     }
     if(type==="journal"){
@@ -1186,7 +1193,7 @@
       "xp":()=>ouvrirPage("ouverture"), "windows":()=>ouvrirPage("ouverture"), "bienvenue":()=>ouvrirPage("ouverture"),
       "backrooms":()=>ouvrirPage("bleu"), "bsod":()=>ouvrirPage("bleu"),
       "secret":()=>imageSaut({src:"secret.jpeg",legende:"secret.jpeg"}),
-      "chat":()=>{location.href="/chat.html";}, "course":()=>{location.href="/course.html";}, "musee":()=>{location.href="/musee.html";}, "star wars":()=>{location.href="/intro.html";}, "shoot":()=>{location.href="/games/";},
+      "chat":()=>{location.href="/chat.html";},
       "aide":()=>log("personne ne viendra"), "help":()=>log("personne ne viendra"), "merci":()=>log("de rien. reste."), "bonjour":()=>log("il t'a entendu"), "allo":()=>log("il t'a entendu"),
       "3 33":()=>ouvrirPage("bleu"), "silence":()=>redemarrage(), "pluie":()=>pluie(), "miroir":()=>mirroir(), "hey yo respect":()=>{ log("respect."); gros(); },
       "konami":()=>konami()
@@ -1203,7 +1210,6 @@
   // taper 5 fois sur l'en-tête "ARCHIVE" ouvre le dossier ; 7 fois sur "Games" ouvre un fichier texte
   function multiTap(el,n,fn){ let c=0,t0=0; el.addEventListener("click",()=>{ const now=Date.now(); if(now-t0>4000) c=0; t0=now; c++; if(c>=n){ c=0; fn(); } }); }
   entete.style.pointerEvents="auto"; multiTap(entete,5,()=>ouvrirPage("dossier"));
-  multiTap(document.getElementById("btn-games"),7,()=>{ lg.hidden=true; ouvrirPage("texte"); });
 
   // maintenir "Générer" 2,5 secondes : tout se calme
   (function(){
@@ -1235,9 +1241,6 @@
   try{ console.log("%c0417-B","color:#7fa88a;font:20px monospace"); console.log("indice : essaie d'écrire 0417 dans la boîte du bas."); console.log("comptes : invité, 0417-b, toi"); }catch(e){}
 
   // menu
-  const bg=document.getElementById("btn-games"), lg=document.getElementById("liste-games");
-  bg.addEventListener("click",e=>{e.stopPropagation();lg.hidden=!lg.hidden;bg.setAttribute("aria-expanded",String(!lg.hidden));});
-  document.addEventListener("click",()=>{lg.hidden=true;});
 
   // boîte d'ajout
   const ta=document.getElementById("nouvelle-phrase");
