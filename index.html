@@ -62,7 +62,6 @@
   .redac{background:#bbb;color:#bbb!important;border-radius:1px}
   @media (hover:hover){.redac:hover{background:#eee}}
 
-  body[data-stage="1"] #journal,body[data-stage="1"] #entete,
   body[data-stage="2"] #journal,body[data-stage="2"] #entete,
   body[data-stage="3"] #journal,body[data-stage="3"] #entete,
   body[data-stage="4"] #journal,body[data-stage="4"] #entete,
@@ -329,7 +328,7 @@
     }
     return Array.from(set);
   }
-  const stage = ()=>Math.min(5, Math.floor(niveau/4));
+  const stage = ()=>Math.min(5, Math.floor(niveau/7));
 
   function afficherPhrase(){
     const liste = window.hyrPhrases;
@@ -391,7 +390,7 @@
     const st = stage();
     document.body.dataset.stage = String(st);
     const mot = String(texte).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"") || String(texte);
-    s.mot = mot; clics.push(mot); if(clics.length>12) clics.shift();
+    s.mot = mot; clics.push(mot); oeufMot(mot); verifier333(); if(clics.length>12) clics.shift();
     if(!principal){ el.remove(); nbMotsFond--; }
     else { el.style.color="#fff"; }
 
@@ -402,7 +401,7 @@
 
     // le journal commence à parler au 2e clic
     avancerJournal(); majLiens();
-    if(st>=2) document.title = pick(["…","hey yo respect!","tu es encore là?","▒▒▒▒▒","archive 0417-B"]);
+    if(st>=3) document.title = titreAlea();
     if(st>=4 && !window.__indice){
       window.__indice = true;
       // clin d'œil ARG caché dans la console du navigateur
@@ -418,7 +417,8 @@
   }
 
   document.getElementById("btn-generer").addEventListener("click", ()=>{
-    niveau++;
+    if(window.__calme){ window.__calme=false; return; }
+    niveau++; verifier333();
     suivre("generer",{niveau:niveau});
     document.body.dataset.stage = String(stage());
     effacerSaut();
@@ -433,9 +433,9 @@
     if(stage()>=2) document.title = titreAlea();
     // parfois la phrase saute sur autre chose : une image, n'importe laquelle
     if(Math.random() < Math.min(.42, .09 + niveau*.012)) imageSaut();
-    if(Math.random() < Math.min(.5, .06+niveau*.02)) deplacerBouton();
+    if(Math.random() < Math.min(.28, .03+niveau*.008)) deplacerBouton();
     // parfois, c'est plus gros que ça
-    if(niveau>=6 && !evenementActif && Math.random() < Math.min(.22, niveau*.008)) declencher(Math.random()<.5?"xp":"telephone");
+    if(niveau>=12 && !evenementActif && Math.random() < Math.min(.06, niveau*.0015)) declencher(Math.random()<.5?"xp":"telephone");
     else declencher();
   });
 
@@ -467,11 +467,11 @@
   let dernierEvt = "";
   function declencher(forcer){
     if(!forcer && (evenementActif || niveau<3)) return;
-    if(!forcer && Math.random() > Math.min(.85, .12 + niveau*.02)) return;
+    if(!forcer && Math.random() > Math.min(.4, .03 + niveau*.007)) return;
     const tous = {terminal,dechirure,popup,redemarrage,xp,telephone,image:flashImage,mirroir,pluie,gros,crash,bouton:()=>deplacerBouton(),faux,lien,dialogue,login:dialogueConnexion,page:()=>ouvrirPage()};
-    let liste = [["terminal",1],["dechirure",1],["image",1.3],["mirroir",.7],["pluie",.8],["gros",.8],["crash",.7],["bouton",1.2],["faux",.9],["lien",.9],["dialogue",.9],["login",1.3],["page",1.3]];
-    if(niveau>=4) liste.push(["popup",1.2]);
-    if(niveau>=6) liste.push(["redemarrage",.5],["xp",1],["telephone",1]);
+    let liste = [["terminal",.35],["dechirure",1.4],["image",1.6],["mirroir",.8],["pluie",.6],["gros",.9],["crash",.3],["bouton",1],["faux",.4],["lien",.9],["dialogue",.4],["login",.4],["page",.6]];
+    if(niveau>=8) liste.push(["popup",.35]);
+    if(niveau>=12) liste.push(["redemarrage",.25],["xp",.3],["telephone",.3]);
     let nom;
     if(forcer && tous[forcer]) nom = forcer;
     else {
@@ -537,7 +537,7 @@
     await attendre(500); n.style.opacity="0"; await attendre(700);
     log("session redémarrée");
   }
-  window.__fond = {get niveau(){return niveau;}, get stage(){return stage();}, evt: declencher, page: ouvrirPage, scene: scenePro, saut: imageSaut, ligne: ()=>ligneAlea(), muter: muter};
+  window.__fond = {get niveau(){return niveau;}, get stage(){return stage();}, evt: declencher, page: ouvrirPage, oeuf: oeufTexte, mot: oeufMot, set: (n)=>{niveau=n; document.body.dataset.stage=String(stage());}, scene: scenePro, saut: imageSaut, ligne: ()=>ligneAlea(), muter: muter};
 
   // ================= variété infinie =================
   const hex = ()=>"0x"+Math.floor(Math.random()*0xffffff).toString(16).toUpperCase().padStart(6,"0");
@@ -723,17 +723,17 @@
     const l=document.getElementById("legende"); if(l) l.remove();
     phraseEl.style.visibility="";
   }
-  function imageSaut(){
+  function imageSaut(spec){
     effacerSaut();
     const im=new Image(); im.id="saut"; im.className="f"+(1+Math.floor(Math.random()*5)); im.alt="";
     im.onerror=()=>{ if(sautEl===im) effacerSaut(); };
-    im.src=sourceImage(); const leg = legendeProchaine;
+    im.src=(spec&&spec.src)||sourceImage(); const leg = spec ? (spec.legende||"") : legendeProchaine;
     document.getElementById("centre").appendChild(im); sautEl=im;
     phraseEl.style.visibility="hidden";
     if(leg){ const l=document.createElement("div"); l.id="legende"; l.textContent=leg.length>46?leg.slice(0,45)+"…":leg; document.getElementById("centre").appendChild(l); }
     else if(Math.random()<.35){ const l=document.createElement("div"); l.id="legende"; l.textContent=Math.random()<.5?pick(bagMots()):"IMG_"+Math.floor(rnd(1000,9999))+".jpg"; document.getElementById("centre").appendChild(l); }
     suivre("image_saut");
-    sautTimer=setTimeout(effacerSaut, rnd(1200,5500));
+    sautTimer=setTimeout(effacerSaut, spec ? rnd(3500,7000) : rnd(1200,5500));
   }
 
   async function flashImage(){
@@ -874,7 +874,7 @@
     suivre("bouton_deplace",{mode:mode});
   }
   addEventListener("resize", clamperBouton);
-  setInterval(()=>{ if(stage()>=2 && !evenementActif && Math.random()<.4) deplacerBouton(); }, 7000);
+  setInterval(()=>{ if(stage()>=2 && !evenementActif && Math.random()<.2) deplacerBouton(); }, 12000);
 
   // faux boutons : ils ressemblent au vrai, mais font autre chose
   function faux(){
@@ -1072,6 +1072,103 @@
   }
   addEventListener("keydown",e=>{ if(e.key==="Escape") fermerPage(); });
 
+  // ================= œufs de Pâques =================
+  const norm = x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g,"").trim();
+  // mots qui ouvrent une des images incluses (ordre : chat, café, astronaute, fusée, lune, cheval, galaxie)
+  const MOTS_IMG = {chat:0,chats:0,minou:0,chaton:0,cafe:1,tasse:1,espresso:1,astronaute:2,spatial:2,nasa:2,fusee:3,fusees:3,decollage:3,lune:4,lunaire:4,cheval:5,chevaux:5,poney:5,telescope:6,telescopes:6,galaxie:6,etoile:6,etoiles:6,univers:6,espace:6};
+  // mots qui lancent une recherche de photo (2000-2010) sur Wikimedia Commons ; [terme anglais, scène de secours]
+  const MOTS_RECHERCHE = {chaise:["chair","chaise"],chaises:["chair","chaise"],porte:["door","porte"],portes:["door","porte"],escalier:["staircase","couloir"],escaliers:["staircase","couloir"],fenetre:["window","porte"],couloir:["hallway","couloir"],corridor:["corridor","couloir"],lampe:["lamp","lampe"],lumiere:["street lamp","lampe"],stationnement:["parking lot","parking"],parking:["parking lot","parking"],chien:["dog","porte"],voiture:["car","parking"],maison:["house","porte"],arbre:["tree","parking"],neige:["snow","parking"],hiver:["winter","parking"],telephone:["telephone","chaise"],tele:["television","chaise"],television:["television","chaise"],miroir:["mirror","porte"],poupee:["doll","chaise"],jouet:["toy","chaise"],ecole:["school","couloir"],eglise:["church","couloir"],pont:["bridge","parking"],brouillard:["fog","parking"],tunnel:["tunnel","couloir"],ascenseur:["elevator","couloir"],sous:["basement","couloir"],sous_sol:["basement","couloir"],rideau:["curtain","porte"],souliers:["shoes","chaise"],bottes:["boots","chaise"],tuque:["winter hat","chaise"],hockey:["hockey","parking"],barbier:["barber shop","porte"],skateboard:["skateboard","parking"]};
+  async function chercherPhotoMot(terme){
+    for(let essai=0;essai<2;essai++){
+      try{
+        const off=Math.floor(Math.random()*40);
+        const url="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=50&gsroffset="+off+"&gsrsearch="+encodeURIComponent(terme+" filetype:bitmap")+"&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=520";
+        const rep=await fetch(url); if(!rep.ok) continue; const j=await rep.json();
+        const bons=[];
+        for(const pg of Object.values((j.query&&j.query.pages)||{})){
+          const ii=pg.imageinfo&&pg.imageinfo[0]; if(!ii||ii.mime!=="image/jpeg"||!ii.thumburl) continue;
+          const em=ii.extmetadata||{}; const dt=em.DateTimeOriginal&&em.DateTimeOriginal.value||""; const m=String(dt).match(/(19|20)\d\d/); const an=m?parseInt(m[0],10):0;
+          if(an<2000||an>2010) continue;
+          if(INTERDIT.test(pg.title+" "+((em.Categories&&em.Categories.value)||"")+" "+((em.ImageDescription&&em.ImageDescription.value)||""))) continue;
+          bons.push({src:ii.thumburl,legende:pg.title.replace(/^File:/,"")});
+        }
+        if(bons.length) return pick(bons);
+      }catch(e){}
+    }
+    return null;
+  }
+  let dernierMot="", repetes=0;
+  async function oeufMot(mot){
+    const k=norm(mot).replace(/ /g,"_"); if(!k) return;
+    repetes = (k===dernierMot) ? repetes+1 : 1; dernierMot=k;
+    if(repetes===3){ log("tu as cliqué trois fois sur « "+mot+" ». il l'a remarqué"); }
+    if(k in MOTS_IMG && IMAGES_INCLUSES[MOTS_IMG[k]]){ imageSaut({src:IMAGES_INCLUSES[MOTS_IMG[k]],legende:""}); return; }
+    const rch = MOTS_RECHERCHE[k]; 
+    if(rch){
+      const ph = await chercherPhotoMot(rch[0]);
+      imageSaut(ph || {src:scenePro(rch[1]),legende:"IMG_"+Math.floor(rnd(1000,9999))+".jpg"});
+      return;
+    }
+    // n'importe quel autre mot : de temps en temps, la recherche part quand même
+    if(k.length>=5 && Math.random()<.05){ const ph=await chercherPhotoMot(k); if(ph) imageSaut(ph); }
+  }
+
+  // codes tapés dans la boîte "Ajouter une phrase" : ils ne sont pas enregistrés
+  function oeufTexte(brut){
+    const k=norm(brut);
+    const A={
+      "0417":()=>ouvrirPage("dossier"), "0417 b":()=>ouvrirPage("dossier"), "0417b":()=>ouvrirPage("dossier"),
+      "xp":()=>ouvrirPage("ouverture"), "windows":()=>ouvrirPage("ouverture"), "bienvenue":()=>ouvrirPage("ouverture"),
+      "backrooms":()=>ouvrirPage("bleu"), "bsod":()=>ouvrirPage("bleu"),
+      "secret":()=>imageSaut({src:"secret.jpeg",legende:"secret.jpeg"}),
+      "chat":()=>{location.href="/chat.html";}, "course":()=>{location.href="/course.html";}, "musee":()=>{location.href="/musee.html";}, "star wars":()=>{location.href="/intro.html";}, "shoot":()=>{location.href="/games/";},
+      "aide":()=>log("personne ne viendra"), "help":()=>log("personne ne viendra"), "merci":()=>log("de rien. reste."), "bonjour":()=>log("il t'a entendu"), "allo":()=>log("il t'a entendu"),
+      "3 33":()=>ouvrirPage("bleu"), "silence":()=>redemarrage(), "pluie":()=>pluie(), "miroir":()=>mirroir(), "hey yo respect":()=>{ log("respect."); gros(); },
+      "konami":()=>konami()
+    };
+    if(A[k]){ A[k](); return true; }
+    return false;
+  }
+
+  // code Konami (↑ ↑ ↓ ↓ ← → ← → B A) sur ordinateur
+  const KON=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"]; let kpos=0;
+  function konami(){ log("code accepté. rien ne se passe. regarde mieux."); pluie(); setTimeout(()=>ouvrirPage("texte"),2500); }
+  addEventListener("keydown",e=>{ const k=e.key.length===1?e.key.toLowerCase():e.key; if(k===KON[kpos]){ kpos++; if(kpos===KON.length){ kpos=0; konami(); } } else kpos = (k===KON[0])?1:0; });
+
+  // taper 5 fois sur l'en-tête "ARCHIVE" ouvre le dossier ; 7 fois sur "Games" ouvre un fichier texte
+  function multiTap(el,n,fn){ let c=0,t0=0; el.addEventListener("click",()=>{ const now=Date.now(); if(now-t0>4000) c=0; t0=now; c++; if(c>=n){ c=0; fn(); } }); }
+  entete.style.pointerEvents="auto"; multiTap(entete,5,()=>ouvrirPage("dossier"));
+  multiTap(document.getElementById("btn-games"),7,()=>{ lg.hidden=true; ouvrirPage("texte"); });
+
+  // maintenir "Générer" 2,5 secondes : tout se calme
+  (function(){
+    let tm=0; const bg2=document.getElementById("btn-generer");
+    const stop=()=>clearTimeout(tm);
+    bg2.addEventListener("pointerdown",()=>{ tm=setTimeout(()=>{ window.__calme=true; log("..."); redemarrage(); },2500); });
+    ["pointerup","pointerleave","pointercancel"].forEach(e=>bg2.addEventListener(e,stop));
+  })();
+
+  // 3 h 33 : une seule fois par visite
+  function verifier333(){ const d=new Date(); if(d.getHours()===3 && d.getMinutes()===33 && !window.__333){ window.__333=true; log("03:33"); setTimeout(()=>ouvrirPage("bleu"),800); } }
+
+  // si on ne touche à rien : discrètement, quelque chose se passe
+  let dernierGeste=Date.now(), idle1=false, idle2=0;
+  ["pointerdown","keydown","touchstart"].forEach(e=>addEventListener(e,()=>{ dernierGeste=Date.now(); idle1=false; },{passive:true}));
+  setInterval(()=>{
+    const s_=(Date.now()-dernierGeste)/1000;
+    if(s_>45 && !idle1 && stage()>=2){ idle1=true; log(pick(["tu es encore là?","il attend aussi","ne bouge pas"])); }
+    if(s_>70 && Date.now()-idle2>20000 && !evenementActif){ idle2=Date.now(); creerMotFond(pick(MOTS_SOMBRES2), true); }
+  }, 5000);
+
+  // liens secrets : heyyorespect.ca/#0417  #xp  #bleu  #texte  #connexion  #secret
+  setTimeout(()=>{ const h=location.hash.replace("#","").toLowerCase();
+    const H={"0417":()=>ouvrirPage("dossier"),"dossier":()=>ouvrirPage("dossier"),"xp":()=>ouvrirPage("ouverture"),"bleu":()=>ouvrirPage("bleu"),"texte":()=>ouvrirPage("texte"),"connexion":()=>ouvrirPage("connexion"),"activation":()=>ouvrirPage("activation"),"secret":()=>imageSaut({src:"secret.jpeg",legende:"secret.jpeg"})};
+    if(H[h]) H[h]();
+  }, 900);
+
+  // quelques indices pour ceux qui ouvrent la console
+  try{ console.log("%c0417-B","color:#7fa88a;font:20px monospace"); console.log("indice : essaie d'écrire 0417 dans la boîte du bas."); }catch(e){}
+
   // menu
   const bg=document.getElementById("btn-games"), lg=document.getElementById("liste-games");
   bg.addEventListener("click",e=>{e.stopPropagation();lg.hidden=!lg.hidden;bg.setAttribute("aria-expanded",String(!lg.hidden));});
@@ -1084,6 +1181,7 @@
   document.getElementById("btn-ajouter").addEventListener("click", async ()=>{
     const t=ta.value.trim();
     if(!t){st_.textContent="Écris quelque chose.";return;}
+    if(oeufTexte(t)){ st_.textContent="…"; ta.value=""; ta.style.height="auto"; suivre("oeuf"); return; }
     if(!window.hyrAjouter){st_.textContent="Hors ligne.";return;}
     st_.textContent="...";
     let r; try{r=await window.hyrAjouter(t);}catch(e){r={ok:false,msg:"Erreur d'envoi."};}
