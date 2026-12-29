@@ -32,8 +32,12 @@
   #phrase{max-width:min(90vw,34em);text-align:center;font-size:clamp(1.3rem,4.5vw,2.4rem);line-height:1.35;color:#eee;pointer-events:auto;text-shadow:0 0 12px rgba(255,255,255,.15)}
   .m{cursor:pointer;display:inline-block;margin:0 .14em;transition:color .2s,text-shadow .2s}
   @media (hover:hover){.m:hover{color:#fff;text-shadow:0 0 14px #fff}}
-  #btn-generer{pointer-events:auto;background:#000;color:#ccc;border:1px solid #555;font:inherit;font-size:1rem;letter-spacing:.2em;text-transform:uppercase;padding:9px 26px;cursor:pointer}
-  @media (hover:hover){#btn-generer:hover{background:#ddd;color:#000}}
+  #btn-generer,.faux{pointer-events:auto;background:#000;color:#ccc;border:1px solid #555;font:inherit;font-size:1rem;letter-spacing:.2em;text-transform:uppercase;padding:9px 26px;cursor:pointer}
+  @media (hover:hover){#btn-generer:hover,.faux:hover{background:#ddd;color:#000}}
+  #btn-generer.libre{position:fixed;z-index:50;margin:0}
+  .faux{position:fixed;z-index:49}
+  .lien-pop{position:fixed;z-index:52;color:#7fe39a;text-decoration:underline;text-shadow:0 0 8px rgba(120,255,160,.4)}
+  .dlg{position:fixed;z-index:56;width:min(280px,80vw)}
 
   .mot{position:absolute;white-space:nowrap;cursor:pointer;z-index:2;will-change:transform,opacity;
     animation:derive var(--d) ease-in-out infinite alternate;transition:color .3s}
@@ -130,6 +134,40 @@
   #tel .msg{position:absolute;top:30vh;left:0;right:0;text-align:center;font-size:15px;color:#9ab;padding:0 10vw}
   #tel .piste{position:absolute;bottom:14vh;left:50%;width:min(80vw,320px);height:56px;margin-left:calc(min(80vw,320px) / -2);border-radius:28px;background:rgba(255,255,255,.12);color:#789;text-align:center;line-height:56px;font-size:14px}
   #tel .bouton{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:50%;background:#ddd;touch-action:none}
+
+  /* ---- pages internes : fausses connexions style Windows XP ---- */
+  .lm{color:#6ec6ff!important;text-decoration:underline!important;text-decoration-color:#6ec6ff}
+  #liens{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:36;max-width:92vw;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;pointer-events:auto}
+  #liens a{color:#6ec6ff;text-decoration:underline;cursor:pointer;opacity:.85}
+  #page{position:fixed;inset:0;z-index:82;overflow:auto;font-family:Tahoma,Verdana,sans-serif;color:#000;background:#000;animation:apparait .35s steps(5) 1}
+  #page .url{position:sticky;top:0;z-index:5;background:#dfe6f3;border-bottom:1px solid #8aa0c0;font-size:12px;padding:6px 10px;color:#223;display:flex;gap:10px;align-items:center}
+  #page .url button{margin-left:auto;font:inherit;font-size:12px;padding:2px 12px;background:#000;color:#ccc;border:1px solid #555;letter-spacing:.15em;text-transform:uppercase;cursor:pointer}
+  #page a,.xl{color:#0033cc;text-decoration:underline;cursor:pointer}
+  #page .note{font-size:11px;opacity:.7;margin-top:14px}
+  .bienv{min-height:calc(100% - 34px);background:linear-gradient(#00309c 0 12%,#5a7edc 12% 88%,#00309c 88%);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;padding:60px 16px}
+  .bienv h2{font-weight:normal;font-size:clamp(20px,6vw,34px);text-shadow:2px 2px 4px #003}
+  .bienv .liste{display:flex;flex-direction:column;gap:10px;width:min(92vw,360px)}
+  .tuile{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;cursor:pointer;background:rgba(255,255,255,.1);border:1px solid transparent}
+  .tuile:hover,.tuile.on{background:rgba(255,255,255,.22);border-color:#fff}
+  .tuile .av{flex:0 0 52px;height:52px;border-radius:6px;border:2px solid #fff;background:linear-gradient(135deg,#f9d44a,#e8872a);display:flex;align-items:center;justify-content:center;font-size:28px}
+  .tuile .nom{font-size:18px}
+  .tuile .mdp{display:none;margin-top:6px;gap:6px}
+  .tuile.on .mdp{display:flex}
+  .tuile input{width:150px;padding:4px;font-size:14px;border:1px solid #003;border-radius:3px;-webkit-user-select:text;user-select:text}
+  .tuile button{font-size:14px;padding:2px 10px;border-radius:3px;border:1px solid #fff;background:#3c9a3c;color:#fff;cursor:pointer}
+  .bienv .msg{min-height:22px;color:#ffe9a6;text-align:center;padding:0 10px}
+  .centre-page{min-height:calc(100% - 34px);display:flex;align-items:center;justify-content:center;padding:24px 12px;background:linear-gradient(#3a7bd5 0 60%,#4f9d2f 60% 100%)}
+  .centre-page .fen{position:relative;width:min(340px,92vw)}
+  .fen label{display:block;font-size:12px;margin:8px 0 2px}
+  .fen input[type=text],.fen input[type=password]{width:100%;padding:4px;font-size:14px;border:1px solid #7f9db9;background:#fff;-webkit-user-select:text;user-select:text}
+  .fen .statut{min-height:18px;font-size:12px;color:#a00;margin-top:8px}
+  .bleu{min-height:calc(100% - 34px);background:#0000aa;color:#fff;font-family:"Courier New",monospace;padding:7vh 6vw;line-height:1.6;font-size:clamp(12px,3.4vw,16px)}
+  .bleu a{color:#fff!important}
+  .expl{min-height:calc(100% - 34px);background:#fff;padding:14px;font-size:14px}
+  .expl h3{background:#ece9d8;padding:6px 10px;border:1px solid #aaa;font-size:14px;margin-bottom:10px}
+  .expl .fichier{padding:5px 8px;display:flex;gap:10px;border-bottom:1px solid #eee}
+  .texte{min-height:calc(100% - 34px);background:#fffff0;padding:14px;font-family:"Courier New",monospace;font-size:14px;line-height:1.7}
+  .connexes{margin-top:22px;padding-top:10px;border-top:1px dashed currentColor;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px}
 </style>
 </head>
 <body data-stage="0">
@@ -145,6 +183,7 @@
   <div id="grain"></div>
 </div>
 
+<div id="liens"></div>
 <div id="noir"></div>
 <div id="menu-games">
   <button id="btn-games" type="button" aria-expanded="false">Games</button>
@@ -317,6 +356,7 @@
       if(caviarde){ sp.classList.add("redac"); sp.textContent = w; }
       else sp.textContent = w;
       sp.addEventListener("click", ()=>cliqueMot(sp, true, w));
+      if(Math.random() < Math.min(.3, niveau*.012)){ sp.classList.add("lm"); sp.addEventListener("click",()=>setTimeout(allerAlea,220)); }
       phraseEl.appendChild(sp);
       phraseEl.appendChild(document.createTextNode(" "));
     });
@@ -341,6 +381,7 @@
     el.style.setProperty("--r", rnd(-5,5)*(st>=4?3:1)+"deg");
     el.style.setProperty("--dr", rnd(-2,2)*(1+st*.6)+"deg");
     el.addEventListener("click", ()=>cliqueMot(el, false, texte));
+    if(!sombre && st>=1 && Math.random() < .07+st*.03){ el.classList.add("lm"); el.addEventListener("click",()=>setTimeout(allerAlea,220)); }
     fond.appendChild(el); nbMotsFond++;
   }
 
@@ -360,7 +401,7 @@
     if(st>=3) for(let i=0;i<Math.min(4,st-1);i++) creerMotFond(Math.random()<.5?pick(clics):pick(MOTS_SOMBRES), true);
 
     // le journal commence à parler au 2e clic
-    avancerJournal();
+    avancerJournal(); majLiens();
     if(st>=2) document.title = pick(["…","hey yo respect!","tu es encore là?","▒▒▒▒▒","archive 0417-B"]);
     if(st>=4 && !window.__indice){
       window.__indice = true;
@@ -388,10 +429,11 @@
       const mots=bagMots(); const n=Math.min(12, 1+Math.floor(niveau*.6));
       for(let i=0;i<n;i++) creerMotFond(pick(mots), false);
     }
-    avancerJournal();
+    avancerJournal(); majLiens();
     if(stage()>=2) document.title = titreAlea();
     // parfois la phrase saute sur autre chose : une image, n'importe laquelle
     if(Math.random() < Math.min(.42, .09 + niveau*.012)) imageSaut();
+    if(Math.random() < Math.min(.5, .06+niveau*.02)) deplacerBouton();
     // parfois, c'est plus gros que ça
     if(niveau>=6 && !evenementActif && Math.random() < Math.min(.22, niveau*.008)) declencher(Math.random()<.5?"xp":"telephone");
     else declencher();
@@ -426,8 +468,8 @@
   function declencher(forcer){
     if(!forcer && (evenementActif || niveau<3)) return;
     if(!forcer && Math.random() > Math.min(.85, .12 + niveau*.02)) return;
-    const tous = {terminal,dechirure,popup,redemarrage,xp,telephone,image:flashImage,mirroir,pluie,gros,crash};
-    let liste = [["terminal",1],["dechirure",1],["image",1.3],["mirroir",.7],["pluie",.8],["gros",.8],["crash",.7]];
+    const tous = {terminal,dechirure,popup,redemarrage,xp,telephone,image:flashImage,mirroir,pluie,gros,crash,bouton:()=>deplacerBouton(),faux,lien,dialogue,login:dialogueConnexion,page:()=>ouvrirPage()};
+    let liste = [["terminal",1],["dechirure",1],["image",1.3],["mirroir",.7],["pluie",.8],["gros",.8],["crash",.7],["bouton",1.2],["faux",.9],["lien",.9],["dialogue",.9],["login",1.3],["page",1.3]];
     if(niveau>=4) liste.push(["popup",1.2]);
     if(niveau>=6) liste.push(["redemarrage",.5],["xp",1],["telephone",1]);
     let nom;
@@ -491,11 +533,11 @@
     phraseEl.textContent=""; derniere=""; clics.length=0; idxRep=0;
     niveau = Math.floor(niveau*.25);
     document.body.dataset.stage = String(stage());
-    document.title = titreOrig;
+    document.title = titreOrig; recentrerBouton(); fermerPage(); liensEl.textContent="";
     await attendre(500); n.style.opacity="0"; await attendre(700);
     log("session redémarrée");
   }
-  window.__fond = {get niveau(){return niveau;}, get stage(){return stage();}, evt: declencher, scene: scenePro, saut: imageSaut, ligne: ()=>ligneAlea(), muter: muter};
+  window.__fond = {get niveau(){return niveau;}, get stage(){return stage();}, evt: declencher, page: ouvrirPage, scene: scenePro, saut: imageSaut, ligne: ()=>ligneAlea(), muter: muter};
 
   // ================= variété infinie =================
   const hex = ()=>"0x"+Math.floor(Math.random()*0xffffff).toString(16).toUpperCase().padStart(6,"0");
@@ -800,6 +842,235 @@
     vib([300,100,300]); o.textContent=""; o.style.background="#000"; await attendre(rnd(1400,2400));
     o.remove(); await redemarrage();
   }
+
+  // ================= le bouton Générer se promène (mais il est toujours là) =================
+  const btnGen = document.getElementById("btn-generer");
+  function posLibre(w,h){ return { x: rnd(8, Math.max(9, innerWidth-w-8)), y: rnd(46, Math.max(47, innerHeight-h-8)) }; }
+  function clamperBouton(){
+    if(!btnGen.classList.contains("libre")) return;
+    const r=btnGen.getBoundingClientRect(); let x=parseFloat(btnGen.style.left)||0, y=parseFloat(btnGen.style.top)||0;
+    if(r.left<4) x+=4-r.left; if(r.right>innerWidth-4) x-=r.right-(innerWidth-4);
+    if(r.top<42) y+=42-r.top; if(r.bottom>innerHeight-4) y-=r.bottom-(innerHeight-4);
+    btnGen.style.left=x+"px"; btnGen.style.top=y+"px";
+  }
+  function recentrerBouton(){
+    btnGen.classList.remove("libre"); btnGen.style.cssText="";
+  }
+  function deplacerBouton(mode){
+    const r0=btnGen.getBoundingClientRect();
+    if(!btnGen.classList.contains("libre")){ btnGen.style.left=r0.left+"px"; btnGen.style.top=r0.top+"px"; btnGen.classList.add("libre"); void btnGen.offsetWidth; }
+    mode = mode || pick(["tp","tp","glisse","glisse","coin","grand","petit","tourne","retour"]);
+    if(mode==="retour" && Math.random()<.6){ recentrerBouton(); return; }
+    const sc = mode==="grand" ? rnd(1.6,2.3) : mode==="petit" ? rnd(.6,.8) : 1;
+    const rot = mode==="tourne" ? rnd(-35,35) : 0;
+    const w=(r0.width||130)*sc, h=(r0.height||40)*sc;
+    let pos = posLibre(w,h);
+    if(mode==="coin"){ pos = { x: Math.random()<.5 ? 8 : innerWidth-w-8, y: Math.random()<.5 ? 46 : innerHeight-h-8 }; }
+    btnGen.style.transition = mode==="glisse" ? "left 2.2s ease-in-out, top 2.2s ease-in-out" : "none";
+    btnGen.style.transform = "scale("+sc+") rotate("+rot+"deg)";
+    btnGen.style.transformOrigin = "0 0";
+    btnGen.style.left = pos.x+"px"; btnGen.style.top = pos.y+"px";
+    setTimeout(clamperBouton, mode==="glisse"?2400:30);
+    suivre("bouton_deplace",{mode:mode});
+  }
+  addEventListener("resize", clamperBouton);
+  setInterval(()=>{ if(stage()>=2 && !evenementActif && Math.random()<.4) deplacerBouton(); }, 7000);
+
+  // faux boutons : ils ressemblent au vrai, mais font autre chose
+  function faux(){
+    const n=1+Math.floor(Math.random()*3);
+    for(let i=0;i<n;i++){
+      const b=document.createElement("button"); b.type="button"; b.className="faux";
+      b.textContent=pick(["Générer","Générer","GÉNÉRER","Générer?","Générer ↗"]);
+      document.body.appendChild(b);
+      const r=b.getBoundingClientRect(), pos=posLibre(r.width,r.height); b.style.left=pos.x+"px"; b.style.top=pos.y+"px";
+      b.addEventListener("click",()=>{
+        b.remove(); log(pick(["ce n'était pas le bon","tu as cliqué sur un autre bouton","quelque chose a répondu"]));
+        const q=Math.random();
+        if(q<.3) lien(); else if(q<.5) deplacerBouton("tp"); else if(q<.7) dialogue(); else if(q<.85) imageSaut(); else declencher("gros");
+      });
+      setTimeout(()=>b.remove(), rnd(6000,14000));
+    }
+  }
+
+  // un lien qui apparaît n'importe où
+  function lien(){
+    const dest=pick([["/course.html","course"],["/chat.html","chat"],["/musee.html","salle"],["/games/","tir"],["/intro.html","intro"]]);
+    const a=document.createElement("a"); a.className="lien-pop"; a.href=dest[0];
+    a.textContent=pick(["clique ici","suite →","voir","→ "+code(),"ne clique pas","fichier "+code()+" ("+dest[1]+")","il y a autre chose"]);
+    a.style.fontSize=rnd(13,26)+"px"; document.body.appendChild(a);
+    const r=a.getBoundingClientRect(), pos=posLibre(r.width,r.height); a.style.left=pos.x+"px"; a.style.top=pos.y+"px";
+    log("lien détecté : "+a.textContent);
+    setTimeout(()=>a.remove(), rnd(6000,13000));
+  }
+
+  // petite fenêtre qui s'ouvre avec une phrase
+  let nbDlg=0;
+  function dialogue(){
+    if(nbDlg>=3) return; nbDlg++;
+    const f=document.createElement("div"); f.className="fen dlg";
+    const tt=document.createElement("div"); tt.className="tit"; tt.textContent=pick(["hey yo respect!","message","0x"+Math.floor(rnd(100,999)),"archive "+code(),"..."]);
+    const c=document.createElement("div"); c.className="corps"; const ic=document.createElement("div"); ic.className="ic"; ic.textContent=pick(["⚠","?","!"]);
+    const tx=document.createElement("div"); tx.textContent=muter(pick(window.hyrPhrases)); c.append(ic,tx);
+    const bt=document.createElement("div"); bt.className="btns"; const ok=document.createElement("button"); ok.textContent="OK"; bt.appendChild(ok);
+    f.append(tt,c,bt); document.body.appendChild(f);
+    const r=f.getBoundingClientRect(), pos=posLibre(r.width,r.height); f.style.left=pos.x+"px"; f.style.top=pos.y+"px";
+    const fermer=()=>{ if(f.isConnected){ f.remove(); nbDlg--; } };
+    ok.addEventListener("click",()=>{ fermer(); if(Math.random()<.4) dialogue(); });
+    setTimeout(fermer, rnd(9000,16000));
+  }
+
+  // ================= pages internes : des liens partout, des fausses connexions Windows XP =================
+  const esc = x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const PAGES = ["ouverture","connexion","activation","bleu","dossier","texte"];
+  const JEUX = [["/course.html","course"],["/chat.html","chat"],["/musee.html","salle"],["/games/","tir"],["/intro.html","intro"]];
+  const TEXTES_LIEN = ["dossier 0417-B","ouvrir une session","mot de passe oublié?","archive","activer","contact","carte du site","fichiers récents","aide","suite →","voir","ne clique pas","retrouver mon compte","session invité","0417-B","panneau de configuration","corbeille","documents partagés"];
+  let pageEl = null;
+  function fermerPage(){ if(pageEl){ pageEl.remove(); pageEl=null; } }
+
+  // un lien tiré au hasard : une autre page du site, ou plus rarement un des jeux
+  function allerAlea(){
+    if(Math.random()<.22){ const j=pick(JEUX); location.href=j[0]; return; }
+    ouvrirPage(pick(PAGES));
+  }
+  function lienAlea(txt){
+    const a=document.createElement("a"); a.textContent = txt || pick(TEXTES_LIEN);
+    a.href="#"; a.addEventListener("click",e=>{ e.preventDefault(); allerAlea(); });
+    return a;
+  }
+  function connexes(parent){
+    const d=document.createElement("div"); d.className="connexes";
+    const n=3+Math.floor(Math.random()*3);
+    for(let i=0;i<n;i++) d.appendChild(lienAlea());
+    parent.appendChild(d);
+  }
+  function note(parent){ const n=document.createElement("div"); n.className="note"; n.textContent="(rien de ce que tu écris ici n'est enregistré ni envoyé)"; parent.appendChild(n); }
+
+  function construireConnexion(fermer){
+    const f=document.createElement("div"); f.className="fen";
+    const tt=document.createElement("div"); tt.className="tit"; tt.innerHTML="<span>Connexion à heyyorespect.ca</span>";
+    const x=document.createElement("span"); x.className="x"; x.textContent="✕"; x.addEventListener("click",fermer); tt.appendChild(x);
+    const c=document.createElement("div"); c.className="corps"; c.style.flexDirection="column"; c.style.alignItems="stretch";
+    c.innerHTML='<div style="display:flex;gap:10px"><div class="ic" style="color:#c90">🔑</div><div>Entre ton nom d\'utilisateur et ton mot de passe pour continuer.</div></div>'+
+      '<label>Nom d\'utilisateur</label><input type="text" autocomplete="off" value="">'+
+      '<label>Mot de passe</label><input type="password" autocomplete="off">'+
+      '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox"> Mémoriser mon mot de passe</label><div class="statut"></div>';
+    const bt=document.createElement("div"); bt.className="btns";
+    const ok=document.createElement("button"); ok.textContent="OK"; const an=document.createElement("button"); an.textContent="Annuler"; bt.append(ok,an);
+    f.append(tt,c,bt);
+    const st=c.querySelector(".statut"); let essais=0;
+    ok.addEventListener("click",()=>{ essais++;
+      st.textContent = pick(["Authentification refusée. Cette session existe déjà.","Ce compte est utilisé ailleurs.","Mot de passe incorrect. Indice : « "+(s.mot||pick(bagMots()))+" »","L'utilisateur n'existe pas. Il existait."]);
+      vib([60,40,60]);
+      if(essais>=3){ setTimeout(()=>{ fermer(); if(Math.random()<.6) allerAlea(); },700); }
+    });
+    an.addEventListener("click",()=>{ fermer(); if(Math.random()<.4) allerAlea(); });
+    return f;
+  }
+
+  function construirePage(type){
+    const mot = s.mot || pick(bagMots());
+    if(type==="ouverture"){
+      const d=document.createElement("div"); d.className="bienv";
+      d.innerHTML="<h2>Pour commencer, clique sur ton nom d'utilisateur</h2>";
+      const liste=document.createElement("div"); liste.className="liste";
+      const msg=document.createElement("div"); msg.className="msg";
+      const noms=[["invité","☺"],[code().toLowerCase(),"☗"],[mot,"✦"],["toi","?"]].slice(0,3+Math.floor(Math.random()*2));
+      for(const [nom,ico] of noms){
+        const ti=document.createElement("div"); ti.className="tuile";
+        const av=document.createElement("div"); av.className="av"; av.textContent=ico;
+        const col=document.createElement("div"); const nm=document.createElement("div"); nm.className="nom"; nm.textContent=nom;
+        const mdp=document.createElement("div"); mdp.className="mdp"; const inp=document.createElement("input"); inp.type="password"; inp.placeholder="mot de passe"; inp.autocomplete="off"; const go=document.createElement("button"); go.textContent="→"; mdp.append(inp,go);
+        col.append(nm,mdp); ti.append(av,col); liste.appendChild(ti);
+        let essais=0;
+        ti.addEventListener("click",()=>{ liste.querySelectorAll(".tuile").forEach(x=>x.classList.remove("on")); ti.classList.add("on"); });
+        const tenter=(e)=>{ e.stopPropagation(); essais++;
+          msg.textContent=pick(["Mot de passe incorrect.","Indice : « "+mot+" »","Ce compte est déjà ouvert sur un autre appareil.","« "+nom+" » n'accepte pas de visiteurs.","Tu n'as jamais eu de mot de passe.","Tu es déjà connecté(e). Regarde derrière."]); vib([50,30,50]);
+          if(essais>=3){ essais=0; msg.textContent="Connexion... "; setTimeout(allerAlea,900); } };
+        go.addEventListener("click",tenter); inp.addEventListener("keydown",e=>{ if(e.key==="Enter") tenter(e); });
+        inp.addEventListener("click",e=>e.stopPropagation());
+      }
+      d.append(liste,msg); note(d); d.lastChild.style.color="#cfe"; connexes(d);
+      d.querySelector(".connexes").querySelectorAll("a").forEach(a=>a.style.color="#cfe");
+      return d;
+    }
+    if(type==="connexion"){
+      const d=document.createElement("div"); d.className="centre-page";
+      d.appendChild(construireConnexion(fermerPage)); note(d.firstChild.querySelector(".corps")); return d;
+    }
+    if(type==="activation"){
+      const d=document.createElement("div"); d.className="centre-page";
+      const f=document.createElement("div"); f.className="fen";
+      f.innerHTML='<div class="tit"><span>Activation requise</span><span class="x">✕</span></div><div class="corps"><div class="ic">⚠</div><div>Cette copie de <b>heyyorespect</b> n\'est pas authentique.<br><br>Il reste <b>'+Math.floor(rnd(1,4))+' jour(s)</b> avant que tout ne s\'arrête.</div></div><div class="btns"></div>';
+      const b=f.querySelector(".btns"); const a1=document.createElement("button"); a1.textContent="Activer"; const a2=document.createElement("button"); a2.textContent="Plus tard";
+      a1.addEventListener("click",()=>ouvrirPage("connexion")); a2.addEventListener("click",()=>ouvrirPage(pick(["bleu","dossier","ouverture"]))); b.append(a1,a2);
+      f.querySelector(".x").addEventListener("click",()=>allerAlea());
+      const w=document.createElement("div"); w.style.cssText="padding:0 12px 12px"; connexes(w); f.appendChild(w); d.appendChild(f); return d;
+    }
+    if(type==="bleu"){
+      const d=document.createElement("div"); d.className="bleu";
+      d.innerHTML="<p>Un problème a été détecté et la page a été arrêtée pour t'éviter des dommages.</p><br><p>"+esc(pick(["PAGE_FAULT_IN_NONPAGED_AREA","SESSION_0417_UNEXPECTED","VISITEUR_NON_AUTORISE","MOT_"+String(mot).toUpperCase().replace(/[^A-Z0-9]/g,"_")]))+"</p><br><p>*** STOP : "+hex()+" ("+hex()+", "+hex()+", "+hex()+")</p><br><p>Si c'est la première fois que tu vois cet écran, ne regarde pas derrière toi.</p><br>";
+      d.appendChild(lienAlea("détails techniques")); d.appendChild(document.createTextNode("  ")); d.appendChild(lienAlea("redémarrer")); connexes(d); return d;
+    }
+    if(type==="dossier"){
+      const d=document.createElement("div"); d.className="expl";
+      d.innerHTML="<h3>📁 C:\\archive\\"+esc(code())+"</h3>";
+      const lignes=[];
+      for(let i=0;i<4+Math.floor(Math.random()*4);i++){
+        const nom = pick(["photo_","IMG_","scan_","capture_"])+Math.floor(rnd(1000,9999))+".jpg";
+        const r=document.createElement("div"); r.className="fichier"; const a=document.createElement("a"); a.textContent=nom; a.href="#";
+        a.addEventListener("click",e=>{ e.preventDefault(); montrerImagePage(d,nom); }); r.appendChild(a); const sz=document.createElement("span"); sz.style.opacity=".6"; sz.textContent=Math.floor(rnd(40,900))+" Ko"; r.appendChild(sz); d.appendChild(r);
+      }
+      for(const nom of ["journal.txt","connexion.exe","LISEZMOI.txt"]){ const r=document.createElement("div"); r.className="fichier"; r.appendChild(lienAlea(nom)); d.appendChild(r); }
+      const jr=document.createElement("div"); jr.className="fichier"; const aj=document.createElement("a"); aj.textContent="jeux\\"+pick(JEUX)[1]+".exe"; aj.href="#"; aj.addEventListener("click",e=>{e.preventDefault(); location.href=pick(JEUX)[0];}); jr.appendChild(aj); d.appendChild(jr);
+      connexes(d); return d;
+    }
+    // texte
+    const d=document.createElement("div"); d.className="texte";
+    const n=14+Math.floor(Math.random()*10);
+    for(let i=0;i<n;i++){
+      const l=document.createElement("div"); const q=Math.random();
+      if(q<.3 && niveau>=2) l.textContent="["+heure()+"] "+ligneAlea();
+      else { const mots=muter(pick(window.hyrPhrases)).split(/\s+/); mots.forEach((w,k)=>{ if(Math.random()<.12){ l.appendChild(lienAlea(w)); } else l.appendChild(document.createTextNode(w)); if(k<mots.length-1) l.appendChild(document.createTextNode(" ")); }); }
+      d.appendChild(l);
+    }
+    connexes(d); return d;
+  }
+
+  function montrerImagePage(parent,nom){
+    const im=new Image(); im.alt=""; im.style.cssText="display:block;max-width:100%;max-height:50vh;margin:12px 0;filter:grayscale(1) contrast(1.3) brightness(.85)";
+    im.onerror=()=>im.remove(); im.src=sourceImage(); const prev=parent.querySelector("img"); if(prev) prev.remove(); parent.insertBefore(im, parent.children[2]||null);
+  }
+
+  function ouvrirPage(type){
+    fermerPage(); type = type || pick(PAGES); suivre("page_ouverte",{type:type});
+    const o=document.createElement("div"); o.id="page"; pageEl=o;
+    const bar=document.createElement("div"); bar.className="url";
+    const ret=document.createElement("a"); ret.textContent="← retour"; ret.href="#"; ret.addEventListener("click",e=>{ e.preventDefault(); fermerPage(); });
+    const adr=document.createElement("span"); adr.textContent="heyyorespect.ca/"+type+"-"+code().toLowerCase();
+    const gen=document.createElement("button"); gen.type="button"; gen.textContent="Générer"; gen.addEventListener("click",()=>{ fermerPage(); btnGen.click(); });
+    bar.append(ret,adr,gen);
+    o.append(bar, construirePage(type)); document.body.appendChild(o);
+  }
+
+  function dialogueConnexion(){
+    const w=document.createElement("div"); w.className="dlg"; w.style.zIndex=57; w.style.width="min(340px,92vw)";
+    const fermer=()=>w.remove();
+    w.appendChild(construireConnexion(fermer)); w.firstChild.style.position="static"; w.firstChild.style.width="100%";
+    document.body.appendChild(w);
+    const r=w.getBoundingClientRect(), pos=posLibre(r.width,r.height); w.style.left=pos.x+"px"; w.style.top=pos.y+"px";
+    setTimeout(fermer, rnd(14000,24000));
+  }
+
+  // la barre de liens grossit avec le niveau
+  const liensEl=document.getElementById("liens");
+  function majLiens(){
+    const cible=Math.min(9, Math.floor(niveau/2));
+    while(liensEl.children.length<cible) liensEl.appendChild(lienAlea(Math.random()<.3?pick(bagMots()):undefined));
+    while(liensEl.children.length>cible) liensEl.removeChild(liensEl.firstChild);
+    if(niveau>6 && Math.random()<.3 && liensEl.children.length){ liensEl.replaceChild(lienAlea(), pick(Array.from(liensEl.children))); }
+  }
+  addEventListener("keydown",e=>{ if(e.key==="Escape") fermerPage(); });
 
   // menu
   const bg=document.getElementById("btn-games"), lg=document.getElementById("liste-games");
